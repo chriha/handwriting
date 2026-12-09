@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Write Along</title>
-<meta name="claude:search" content="A handwriting practice site for kids and adults, made for a tablet and stylus. A landing page splits kids from grown-ups; kids choose a girl or boy look, watch an animated stroke order for each letter and number, trace it, and earn stars with confetti and a cheering mascot. Grown-ups trace and copy sentences on lined paper. Settings switch icons or words, sounds and voice, reset progress, and move progress to another device by QR code or link.">
+<meta name="claude:search" content="A handwriting practice site for kids and adults, made for a tablet and stylus. Kids choose a girl or boy look, watch the animated stroke order for capital and small letters and numbers, trace them and earn stars; challenges work like a school exercise book with rows of letters, words and numbers to trace or copy for medals. Grown-ups trace and copy sentences on lined paper in a dark pastel theme. Settings cover icons or words, sound, voice, fullscreen, reset and moving progress by QR code or link.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1f3a93">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=Playwrite+US+Trad&family=Playwrite+DE+Grund&family=Playwrite+GB+S&display=swap" rel="stylesheet">
@@ -15,7 +17,17 @@
 <body data-view="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
- <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2.2"/></symbol>
+ <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9.5 18h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-lv1" viewBox="0 0 24 24"><path d="M5 20 12 4l7 16M8 14h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="2.2 2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-lv2" viewBox="0 0 24 24"><path d="M2 19 6.5 6 11 19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="2 2" stroke-linecap="round"/><path d="M13 19l4.5-13L22 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-lv3" viewBox="0 0 24 24"><path d="M3 9l2.5-6L8 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 15h18M3 21h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-medal" viewBox="0 0 48 48"><path d="M14 2h8l4 14h-8zM34 2h-8l-4 14h8z" fill="#e5484d"/><circle cx="24" cy="30" r="15" fill="currentColor"/><circle cx="24" cy="30" r="10.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><path d="m24 23 2.1 4.3 4.7.6-3.4 3.3.9 4.7-4.3-2.3-4.3 2.3.9-4.7-3.4-3.3 4.7-.6z" fill="#fff" fill-opacity=".85"/></symbol>
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></symbol>
  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4.5 10H14a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -33,6 +45,8 @@
 <header class="top">
  <button class="ib" id="homeBtn" aria-label="Home"><svg class="ic"><use href="#i-home"/></svg></button>
  <a class="brand" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="2" width="30" height="30" rx="9" fill="#fff"/><path d="M8 25 L17 8 L26 25 M12 19 H22" fill="none" stroke="var(--band)" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="25" r="2.6" fill="#ffc93c"/></svg>Write Along</a>
+ <nav class="mode" aria-label="Kids mode"><a href="#kids" data-m="kids" aria-label="Practise"><svg class="ic"><use href="#i-pencil"/></svg><span class="lbl">Practise</span></a><a href="#challenges" data-m="challenges" aria-label="Challenges"><svg class="ic"><use href="#i-trophy"/></svg><span class="lbl">Challenges</span></a></nav>
+ <button class="ib" id="fsBtn" aria-label="Fullscreen" hidden><svg class="ic"><use href="#i-full"/></svg></button>
  <button class="ib" id="setBtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
 </header>
 
@@ -61,8 +75,8 @@
 <main class="view kids" id="v-kids" hidden>
  <section class="stage">
   <div class="board" id="board">
-   <svg viewBox="0 0 100 100" aria-hidden="true">
-    <line class="gl" x1="0" x2="100" y1="10" y2="10"/><line class="gl mid" x1="0" x2="100" y1="50" y2="50"/><line class="gl base" x1="0" x2="100" y1="90" y2="90"/>
+   <svg viewBox="-12.5 0 125 125" aria-hidden="true">
+    <line class="gl" x1="-13" x2="113" y1="10" y2="10"/><line class="gl mid" x1="-13" x2="113" y1="50" y2="50"/><line class="gl base" x1="-13" x2="113" y1="90" y2="90"/><line class="gl desc" x1="-13" x2="113" y1="115" y2="115"/>
     <g id="ghost"></g><g id="ghostLine"></g><g id="anim"></g><g id="marks"></g><g id="miss"></g>
    </svg>
    <canvas id="ink" aria-label="Writing area"></canvas>
@@ -84,10 +98,35 @@
    <svg class="bunny" viewBox="0 0 120 120"><g class="ears"><ellipse cx="44" cy="32" rx="10" ry="27" fill="#fff" stroke="#f2b8d2" stroke-width="2"/><ellipse cx="44" cy="34" rx="4.5" ry="18" fill="#ffc6de"/><ellipse cx="76" cy="32" rx="10" ry="27" fill="#fff" stroke="#f2b8d2" stroke-width="2"/><ellipse cx="76" cy="34" rx="4.5" ry="18" fill="#ffc6de"/></g><path d="M78 46l16-9 1 17zM78 46l-4 17 16-6z" fill="#a35de0"/><circle cx="80" cy="49" r="4" fill="#c18cf0"/><circle cx="60" cy="74" r="34" fill="#fff" stroke="#f2b8d2" stroke-width="2"/><g class="eyes"><circle cx="47" cy="70" r="5" fill="#3a2436"/><circle cx="73" cy="70" r="5" fill="#3a2436"/></g><circle cx="48.5" cy="68.5" r="1.6" fill="#fff"/><circle cx="74.5" cy="68.5" r="1.6" fill="#fff"/><circle cx="38" cy="82" r="6" fill="#ffc6de"/><circle cx="82" cy="82" r="6" fill="#ffc6de"/><path d="M57 80h6l-3 3z" fill="#ff86b9"/><path class="mouth" d="M53 86q7 7 14 0" fill="none" stroke="#3a2436" stroke-width="3" stroke-linecap="round"/></svg>
    <svg class="robot" viewBox="0 0 120 120"><line x1="60" y1="16" x2="60" y2="32" stroke="#4a5a7a" stroke-width="4"/><circle class="bulb" cx="60" cy="13" r="7" fill="#ffb020"/><rect x="14" y="52" width="12" height="24" rx="5" fill="#19b36b"/><rect x="94" y="52" width="12" height="24" rx="5" fill="#19b36b"/><rect x="22" y="30" width="76" height="66" rx="18" fill="#1769d1"/><rect x="31" y="40" width="58" height="40" rx="11" fill="#0b2a55"/><g class="eyes"><circle cx="48" cy="58" r="6" fill="#6ff0ff"/><circle cx="72" cy="58" r="6" fill="#6ff0ff"/></g><path class="mouth" d="M50 69q10 7 20 0" fill="none" stroke="#6ff0ff" stroke-width="3" stroke-linecap="round"/><rect x="40" y="96" width="40" height="12" rx="4" fill="#4a5a7a"/></svg>
   </div>
-  <div class="seg" id="setSeg"><button data-s="ABC" aria-pressed="true">ABC</button><button data-s="123" aria-pressed="false">123</button></div>
+  <div class="seg" id="setSeg"><button data-s="upper" aria-pressed="true">ABC</button><button data-s="lower" aria-pressed="false">abc</button><button data-s="digits" aria-pressed="false">123</button></div>
   <div class="keys" id="keys"></div>
   <p class="pen lbl" id="penNote">Draw with a finger or an Apple Pencil.</p>
  </aside>
+</main>
+
+<main class="view challenges" id="v-challenges" hidden>
+ <section id="chList">
+  <h1 class="lbl">Challenges</h1>
+  <div class="cards" id="cards"></div>
+ </section>
+ <section id="book" hidden>
+  <div class="bookbar">
+   <button class="btn" id="bkBack" aria-label="All challenges"><svg class="ic"><use href="#i-back"/></svg><span class="lbl">Back</span></button>
+   <div class="lv" id="lv" role="group" aria-label="Help">
+    <button data-l="trace" aria-label="Trace everything"><svg class="ic"><use href="#i-lv1"/></svg><span class="lbl">Trace</span></button>
+    <button data-l="copy" aria-label="Trace a row, then copy it"><svg class="ic"><use href="#i-lv2"/></svg><span class="lbl">Trace and copy</span></button>
+    <button data-l="free" aria-label="Copy on your own"><svg class="ic"><use href="#i-lv3"/></svg><span class="lbl">On my own</span></button>
+   </div>
+   <span class="grow"></span>
+   <button class="btn" id="bkUndo" aria-label="Undo"><svg class="ic"><use href="#i-undo"/></svg><span class="lbl">Undo</span></button>
+   <button class="btn" id="bkClear" aria-label="Clear"><svg class="ic"><use href="#i-erase"/></svg><span class="lbl">Clear</span></button>
+   <button class="btn check" id="bkCheck" aria-label="Check"><svg class="ic"><use href="#i-star"/></svg><span class="lbl">Check</span></button>
+   <button class="btn main" id="bkNext" aria-label="Next page" hidden><svg class="ic"><use href="#i-next"/></svg><span class="lbl">Next</span></button>
+  </div>
+  <div class="dots" id="pgDots" aria-hidden="true"></div>
+  <div class="page" id="page"><svg id="pageSvg" aria-hidden="true"></svg><canvas id="ink3" aria-label="Exercise book page"></canvas></div>
+  <p class="bkfb lbl" id="bkFb" aria-live="polite"></p>
+ </section>
 </main>
 
 <main class="view adults" id="v-grown-ups" hidden>
@@ -118,9 +157,14 @@
   <div class="opt" data-set="kid"><button data-v="girl"><svg class="fc"><use href="#f-girl"/></svg>Girl</button><button data-v="boy"><svg class="fc"><use href="#f-boy"/></svg>Boy</button></div>
   <h3>Kids buttons show</h3>
   <div class="opt" data-set="labels"><button data-v="icons">Pictures only</button><button data-v="text">Pictures and words</button></div>
+  <h3>Star rating</h3>
+  <div class="opt" data-set="rating"><button data-v="gentle">Gentle<small>ages 3–5</small></button><button data-v="normal">Normal<small>ages 5–7</small></button><button data-v="strict">Strict<small>ages 7+</small></button></div>
+  <p class="sum small0">Gentle gives stars for rough letters. Strict wants the pencil inside the grey letter and every line in the right order.</p>
   <h3>Sound</h3>
   <div class="opt" data-set="sound"><button data-v="on">Sound effects on</button><button data-v="off">Off</button></div>
   <div class="opt" data-set="voice"><button data-v="on">Voice reads letters aloud</button><button data-v="off">Off</button></div>
+  <h3>Name for the "My name" challenge</h3>
+  <input id="kidName" class="txt" maxlength="16" autocomplete="off" placeholder="e.g. Mia">
   <h3>Progress</h3>
   <p id="progSum" class="sum"></p>
   <div class="take">
@@ -148,6 +192,16 @@
  </div>
 </div>
 
+<div class="sheet" id="medalSheet" hidden>
+ <div class="panel narrow medalp" role="dialog" aria-modal="true" aria-labelledby="medTitle" tabindex="-1">
+  <svg class="bigmedal" id="bigMedal"><use href="#i-medal"/></svg>
+  <h2 id="medTitle">Challenge done!</h2>
+  <p id="medSum"></p>
+  <div class="row"><button class="btn main" id="medAgain"><svg class="ic"><use href="#i-play"/></svg>Again</button><button class="btn" id="medDone" data-close><svg class="ic"><use href="#i-trophy"/></svg>All challenges</button></div>
+ </div>
+</div>
+
+<script src="js/glyphs.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>

@@ -72,7 +72,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .board svg,.board canvas,.paper svg,.paper canvas{position:absolute;inset:0;width:100%;height:100%}
 canvas{touch-action:none;color:var(--pen)}
 .gl{stroke:var(--line);stroke-width:.5}.gl.mid{stroke-dasharray:2 2}.gl.base{stroke:var(--base);stroke-width:.7}
-#ghost path{fill:none;stroke:var(--ghost);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+#ghost path{fill:none;stroke:var(--ghost);stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
 #ghost.off{opacity:0}
 #ghostLine path{fill:none;stroke:var(--line);stroke-width:.6;stroke-dasharray:1.4 1.6}
 #marks.off,#ghostLine.off{display:none}
@@ -164,3 +164,68 @@ canvas{touch-action:none;color:var(--pen)}
 .reset{margin-top:18px}.reset p{margin:10px 0 8px}
 @media(max-width:600px){.btn{padding:8px 12px;font-size:16px}.buddy,.buddy svg{height:96px}.buddy svg{width:96px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- round 3: modes, lowercase line, challenges, medals, grown-ups in Catppuccin Mocha ---------- */
+.gl.desc{stroke-dasharray:.6 1.8;stroke-linecap:round}
+#miss .out,#bkMiss .out{fill:none;stroke:#ff8a3d;stroke-width:.5;opacity:.9}
+#bkMiss .out{stroke-width:.9}
+.mode{display:none;gap:4px;background:rgba(255,255,255,.14);padding:4px;border-radius:999px}
+[data-view=kids] .mode,[data-view=challenges] .mode{display:flex}
+.mode a{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;min-height:44px;min-width:52px;justify-content:center;padding:0 14px;border-radius:999px;font:500 17px Fredoka,sans-serif}
+.mode a[aria-current=page]{background:#fff;color:var(--band)}
+[data-labels=icons] .mode .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.opt small{display:block;font-size:12px;opacity:.75}
+.opt button{flex-direction:column;gap:0}.opt button .fc{margin-bottom:2px}
+.opt[data-set=kid] button{flex-direction:row;gap:8px}
+.small0{font-size:13px;margin:0 0 4px}
+.txt{min-height:46px;width:100%;border:2px solid var(--line);background:var(--key);border-radius:12px;padding:6px 12px;font-size:16px}
+
+.challenges h1{font:600 clamp(28px,4vw,40px)/1.05 Fredoka,sans-serif;margin:6px 0 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:16px;margin-top:8px}
+.card{position:relative;border:0;border-radius:var(--r);background:var(--key);padding:16px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:inset 0 -5px 0 var(--ghost),0 14px 30px -20px rgba(0,0,0,.4);transition:transform .15s}
+.card:active{transform:scale(.95) rotate(-1deg)}
+.card .pv{font:600 clamp(30px,4vw,40px)/1.2 Fredoka,sans-serif;color:var(--pen);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-height:52px;display:flex;align-items:center}
+.card .pv .fc{width:52px;height:52px}
+.card .lbl{font:500 16px Fredoka,sans-serif;color:var(--soft)}
+.card .md{position:absolute;top:-8px;right:-6px;width:42px;height:42px;animation:bob 3s ease-in-out infinite}
+.md.gold,.bigmedal.gold{color:#ffc93c}.md.silver,.bigmedal.silver{color:#c3cbd6}.md.bronze,.bigmedal.bronze{color:#d4894a}.bigmedal.none{color:#9aa3b5}
+.bookbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.bookbar .grow{flex:1}
+[data-kid] .bookbar .btn{border-radius:18px;min-height:56px;border-width:3px}
+[data-labels=icons] .bookbar .btn{width:60px;height:60px;padding:0;border-radius:50%}
+[data-labels=icons] .bookbar .lbl,[data-labels=icons] .lv .lbl,[data-labels=icons] .challenges .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lv{display:flex;gap:4px;background:var(--key);border:3px solid var(--line);border-radius:18px;padding:3px}
+.lv button{border:0;background:none;border-radius:13px;min-height:48px;min-width:52px;padding:0 10px;display:flex;align-items:center;gap:6px;font:500 15px Fredoka,sans-serif}
+.lv button[aria-pressed=true]{background:var(--band);color:#fff}
+.lv .ic{width:28px;height:28px}
+.dots{display:flex;gap:6px;justify-content:center;min-height:12px;margin:2px 0 8px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--ghost)}.dots i.on{background:var(--band);transform:scale(1.25)}.dots i.done{background:var(--sun)}
+.page{position:relative;width:100%;background:var(--paper);border-radius:var(--r);overflow:hidden;box-shadow:0 18px 40px -18px rgba(0,0,0,.35);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+[data-kid] .page{border:5px solid var(--key)}
+.page svg,.page canvas{position:absolute;inset:0;width:100%;height:100%}
+.page .gl{stroke-width:1}.page .gl.base{stroke-width:1.6}.page .gl.mid{stroke-dasharray:5 5}.page .gl.desc{stroke-dasharray:1.5 4}
+.page .gh path{fill:none;stroke:var(--ghost);stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
+.page .gl2 path{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 3}
+.page .st{fill:var(--go)}.page .num{fill:var(--go)}.page .numt{fill:#fff;font:700 10px Andika,sans-serif;text-anchor:middle;dominant-baseline:central}
+.page .hint{fill:var(--line)}
+.page .model{fill:none;stroke:var(--pen);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.page .pic{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+#bkMiss circle{fill:var(--base);opacity:.75}
+.cst{font:14px Fredoka,sans-serif;text-anchor:middle;fill:var(--ghost);letter-spacing:1px}
+.cst.s1,.cst.s2,.cst.s3{fill:var(--sun)}
+.bkfb{text-align:center;font-size:18px;margin:12px 0 0;min-height:1.6em}
+.medalp{text-align:center}.medalp .row{justify-content:center}
+.bigmedal{width:150px;height:150px;animation:medal .9s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes medal{0%{transform:scale(0) rotate(-200deg)}100%{transform:none}}
+
+/* Catppuccin Mocha for grown-ups */
+:root[data-mocha]{color-scheme:dark;--bg:#11111b;--band:#181825;--paper:#1e1e2e;--ink:#cdd6f4;--soft:#a6adc8;--line:#45475a;--base:#f38ba8;--ghost:#585b70;--pen:#b4befe;--key:#313244;--sun:#f9e2af;--go:#a6e3a1;--accent:#cba6f7}
+[data-mocha] .top{border-bottom:1px solid #313244}
+[data-mocha] .brand svg rect{fill:#cba6f7}
+[data-mocha] .ib{background:#313244;color:#cdd6f4}
+[data-mocha] .adults h2{color:#cba6f7}
+[data-mocha] .adults select,[data-mocha] .adults input,[data-mocha] .adults .btn{background:#313244;border-color:#45475a;color:#cdd6f4}
+[data-mocha] .paper{box-shadow:0 0 0 1px #313244,0 24px 50px -24px #000}
+[data-mocha] .paper .gl{stroke:#45475a}[data-mocha] .paper .gl.mid{stroke:#585b70}[data-mocha] .paper .gl.base{stroke:#f38ba8}
+[data-mocha] .paper .t{fill:#585b70}
+[data-mocha] .panel{background:#1e1e2e}[data-mocha] .opt button[aria-pressed=true]{background:#cba6f7;border-color:#cba6f7;color:#11111b}
