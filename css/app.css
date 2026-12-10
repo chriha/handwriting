@@ -278,3 +278,15 @@ button.tile:active{transform:scale(.94)}
 .unl .tile{width:140px;animation:medal .9s cubic-bezier(.3,1.6,.5,1) both}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:45;background:var(--band);color:#fff;padding:12px 20px;border-radius:16px;font:500 18px Fredoka,sans-serif;max-width:min(90vw,520px);text-align:center;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
 .toast.in{animation:rise .25s ease-out}
+
+/* after a check: again or next */
+.after{display:flex;gap:12px;justify-content:center;margin-top:6px;animation:rise .3s ease both}
+.after .nc{font:600 26px/1 Fredoka,sans-serif}
+[data-labels=icons] .kids .after .btn .ic{width:24px;height:24px}
+[data-labels=icons] .kids .after #nextChar{gap:0}
+@media (prefers-reduced-motion:reduce){.after{animation:none}}
+
+/* language */
+.flag{font-size:22px;line-height:1}
+.opt[data-set=lang] button{flex-direction:row;gap:8px}
+.langpick{max-width:420px;margin:clamp(24px,5vh,48px) auto 0}

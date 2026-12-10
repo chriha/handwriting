@@ -6,15 +6,18 @@ A handwriting practice site for kids and grown-ups, made for a tablet and an App
 
 **Kids**
 - Pick a girl or boy look, each with its own colours, buddy and confetti.
-- **Practise**: capital letters, small letters and numbers. Watch the animated stroke order, trace the grey letter and earn up to 3 stars. The letter is checked by itself once it's finished; the star button checks it any time.
+- **Practise**: capital letters, small letters and numbers. Watch the animated stroke order, trace the grey letter and earn up to 3 stars. The letter is checked by itself once it's finished; the star button checks it any time. After a check, the child picks **Again** (same character) or **Next** (the next one in the current set: capitals, small letters or numbers, wrapping round at the end).
 - **Challenges**: pages laid out like an exercise book (letter rows, A–Z, a–z, 1–10, short and long words with pictures, big numbers, the child's own name). Three levels: trace, trace and copy, or on my own. Finishing a challenge earns a bronze, silver or gold medal.
 - **Treasures**: stars and medals unlock stickers, pens, buddies, dress-up, backgrounds, confetti styles and two challenges (see below).
 
 **Grown-ups**
 - Trace a sentence in a joined, semi-joined or print style on lined paper, then copy it on the line below. Uses the Catppuccin Mocha colour theme.
 
+**Languages**
+- English (the default) and German. Switch on the "Pick your look" screen or in Settings. German changes all text, the voice, the word challenges, sticker words and the grown-ups sentences. Challenge and sticker words avoid ä, ö, ü and ß, because the letter shapes only cover a–z, A–Z and 0–9.
+
 **Settings** (kids only; the grown-ups area has none)
-- Kids look, icons only or icons with words, star rating (gentle, normal, strict), automatic checking, sound and voice, and the name for the "My name" challenge.
+- Language, kids look, icons only or icons with words, star rating (gentle, normal, strict), automatic checking, sound and voice, and the name for the "My name" challenge.
 - Progress (stars, medals, look and rating) is saved in the browser. A link or QR code moves it to another device.
 
 ## Running it
@@ -35,6 +38,7 @@ It needs an internet connection for the Google Fonts and for the QR code library
 | --- | --- |
 | `index.html` | All views, dialogs and SVG icons |
 | `css/app.css` | Styles, kid themes and the grown-ups theme |
+| `js/i18n.js` | All interface text in English and German, plus German word lists, sticker words and treasure names. Missing keys fall back to English |
 | `js/glyphs.js` | Stroke paths for every letter and number, in drawing order |
 | `js/rewards.js` | Unlockables: stickers, items, what unlocks them, buddy dress-up art |
 | `js/app.js` | Drawing pad, stroke animation, rating, challenges, settings and the progress link |
