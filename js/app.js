@@ -33,41 +33,90 @@ const sayChar=c=>say(c in G.digits?`Number ${c}`:c in G.lower?`Small ${c.toUpper
 
 /* ---------- confetti ---------- */
 const fx=$('#fx'),fc=fx.getContext('2d');let parts=[],fxRaf=0;
-function confetti(n,ox,oy){
- if(reduce)return;const d=devicePixelRatio||1;fx.width=innerWidth*d;fx.height=innerHeight*d;fc.setTransform(d,0,0,d,0,0);
+/* styles: '' party (default), fireworks, bubbles, snow; the last three are unlockable */
+function confetti(n,ox,oy,style){
+ if(reduce)return;const d=devicePixelRatio||1,W=innerWidth,H=innerHeight;fx.width=W*d;fx.height=H*d;fc.setTransform(d,0,0,d,0,0);
  const girl=root.dataset.kid==='girl',cols=girl?['#ff5fa2','#a35de0','#ffc93c','#ff9ecb','#7fd6ff']:['#1769d1','#19b36b','#ffb020','#ff5a4e','#6ff0ff'];
- const shapes=girl?['heart','heart','dot']:['star','star','sq'];
- for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,sp=6+Math.random()*9;
-  parts.push({x:ox,y:oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:Math.random()*6,vr:(Math.random()-.5)*.3,s:7+Math.random()*9,c:pick(cols),k:pick(shapes),life:0})}
+ const shapes=girl?['heart','heart','dot']:['star','star','sq'],st=style===undefined?eq('fx'):style;
+ const P=o=>parts.push(Object.assign({r:0,vr:0,g:.28,dx:.99,dy:1,wob:0,ph:0,life:0,max:180},o));
+ if(st==='fireworks')for(let b=0;b<3;b++){const cx=W*(.2+Math.random()*.6),cy=H*(.15+Math.random()*.3),col=pick(cols);
+  for(let i=0;i<n/3;i++){const a=Math.random()*Math.PI*2,sp=2+Math.random()*5;P({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:.05,dx:.97,dy:.97,s:4+Math.random()*3,c:i%4?col:'#fff',k:'dot',life:-b*22,max:110,fade:1})}}
+ else if(st==='bubbles')for(let i=0;i<n*.6;i++)P({x:Math.random()*W,y:H+20+Math.random()*H*.5,vx:0,vy:-(1.5+Math.random()*2.5),g:0,dx:1,wob:1.2,ph:Math.random()*6,s:12+Math.random()*18,c:pick(cols),k:'bubble',max:420})
+ else if(st==='snow')for(let i=0;i<n*.7;i++)P({x:Math.random()*W,y:-20-Math.random()*H*.6,vx:0,vy:1+Math.random()*1.8,g:0,dx:1,wob:1,ph:Math.random()*6,r:Math.random()*6,vr:.02,s:9+Math.random()*10,c:pick(['#9fd3ff','#c9b8ff','#7fc4ff']),k:'flake',max:520})
+ else for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,sp=6+Math.random()*9;
+  P({x:ox,y:oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:Math.random()*6,vr:(Math.random()-.5)*.3,s:7+Math.random()*9,c:pick(cols),k:pick(shapes)})}
  cancelAnimationFrame(fxRaf);fxRaf=requestAnimationFrame(tick);
 }
-function drawPart(p){fc.save();fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;const s=p.s;fc.beginPath();
+function drawPart(p){fc.save();fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=fc.strokeStyle=p.c;const s=p.s;fc.beginPath();
+ if(p.fade)fc.globalAlpha=Math.max(0,1-p.life/p.max);
+ if(p.k==='bubble'){fc.lineWidth=2;fc.arc(0,0,s/2,0,7);fc.stroke();fc.beginPath();fc.fillStyle='rgba(255,255,255,.8)';fc.arc(-s*.18,-s*.18,s*.09,0,7);fc.fill();fc.restore();return}
+ if(p.k==='flake'){fc.lineWidth=2;fc.lineCap='round';for(let i=0;i<3;i++){const a=i*Math.PI/3;fc.moveTo(Math.cos(a)*s/2,Math.sin(a)*s/2);fc.lineTo(-Math.cos(a)*s/2,-Math.sin(a)*s/2)}fc.stroke();fc.restore();return}
  if(p.k==='heart'){fc.moveTo(0,s*.35);fc.bezierCurveTo(-s*.8,-s*.1,-s*.4,-s*.75,0,-s*.25);fc.bezierCurveTo(s*.4,-s*.75,s*.8,-s*.1,0,s*.35)}
  else if(p.k==='star'){for(let i=0;i<10;i++){const r=i%2?s*.25:s*.6,a=i*Math.PI/5-Math.PI/2;fc.lineTo(Math.cos(a)*r,Math.sin(a)*r)}}
  else if(p.k==='sq')fc.rect(-s/3,-s/3,s*.66,s*.66);else fc.arc(0,0,s/3,0,7);
  fc.fill();fc.restore()}
 function tick(){fc.clearRect(0,0,innerWidth,innerHeight);
- parts=parts.filter(p=>p.y<innerHeight+40&&p.life<180);
- for(const p of parts){p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life++;drawPart(p)}
+ parts=parts.filter(p=>p.life<p.max&&!(p.vy>=0&&p.y>innerHeight+40)&&!(p.vy<0&&p.y<-60));
+ for(const p of parts){p.life++;if(p.life<0)continue;p.vy=(p.vy+p.g)*p.dy;p.vx*=p.dx;p.x+=p.vx+(p.wob?Math.sin(p.life*.05+p.ph)*p.wob:0);p.y+=p.vy;p.r+=p.vr;drawPart(p)}
  if(parts.length)fxRaf=requestAnimationFrame(tick);else fc.clearRect(0,0,innerWidth,innerHeight)}
 const burst=(el,n)=>{const r=el.getBoundingClientRect();confetti(n,r.left+r.width/2,r.top+Math.min(r.height*.3,240))};
 
+/* ---------- unlockables (js/rewards.js): worked out from stars and medals, never stored ---------- */
+const RW=window.REWARDS,REAL=RW.items.filter(r=>r.need),item=id=>RW.items.find(r=>r.id===id);
+const stats=()=>{const v=ALL.map(c=>stars[c]||0),m=Object.values(medals);
+ return{tot:v.reduce((a,b)=>a+b,0),gold:v.filter(x=>x===3).length,set:(k,min)=>Object.keys(SETS[k]).filter(c=>(stars[c]||0)>=min).length,
+  size:k=>Object.keys(SETS[k]).length,medals:t=>m.filter(x=>x>=t).length,md:id=>medals[id]||0}};
+const has=(r,st)=>!r.need||(([h,w])=>h>=w)(r.need(st||stats()));
+const unl=id=>has(item(id));
+const hint=(r,st)=>{const[h,w]=r.need(st||stats());return`${r.how}. ${h} of ${w} so far.`};
+/* what is in use: the saved choice, or the default if it is (no longer) unlocked */
+const eq=k=>{const v=S[k]||'';return v&&unl(k+'-'+v)?v:''};
+const dressOn=slot=>{const v=(S.dress||{})[slot]||'';return v&&unl('dress-'+v)?v:''};
+const buddyOf=()=>eq('buddy')||(S.kid==='girl'?'bunny':'robot');
+const buddyArt=b=>$('.buddy svg.'+b).innerHTML;
+const dressSvg=(b,vs)=>vs.map(v=>`<g transform="translate(0 ${(RW.fit[b]||{})[RW.items.find(r=>r.k==='dress'&&r.v===v).slot]||0})">${RW.dress[v]}</g>`).join('');
+const dressNow=()=>['head','eyes','neck'].map(dressOn).filter(Boolean);
+let penFx='';
+function applyRewards(kidView){
+ const pen=item('pen-'+eq('pen'));penFx=pen.v;
+ if(pen.col)root.style.setProperty('--kpen',pen.col);else root.style.removeProperty('--kpen');
+ const b=buddyOf();root.dataset.buddy=b;$('#acc').innerHTML=dressSvg(b,dressNow());
+ const sc=eq('scene');if(kidView&&sc)root.dataset.scene=sc;else delete root.dataset.scene}
+/* what was already unlocked when unlocks were first seen is not announced again */
+let seen=load('wa-seen',null);
+const markSeen=()=>{const st=stats();REAL.forEach(r=>{if(has(r,st))seen[r.id]=1});save('wa-seen',seen)};
+if(!seen){seen={};markSeen()}
+let unlockQ=[];
+function noteUnlocks(){const st=stats(),n=REAL.filter(r=>!seen[r.id]&&has(r,st));if(!n.length)return;n.forEach(r=>seen[r.id]=1);save('wa-seen',seen);unlockQ.push(...n)}
+function flushUnlocks(ms){if(!unlockQ.length)return;setTimeout(()=>{
+ if(!unlockQ.length||$$('.sheet').some(x=>!x.hidden))return;/* waits for the open sheet; closing it calls this again */
+ const list=unlockQ;unlockQ=[];
+ $('#unTitle').textContent=list.length>1?`${list.length} new treasures!`:'New treasure!';
+ $('#unList').innerHTML=list.map(r=>`<div class="tile">${tileArt(r)}<span class="tn">${esc(r.name)}</span></div>`).join('');
+ openSheet('#unlockSheet');sfx.fanfare();setTimeout(()=>confetti(160,innerWidth/2,innerHeight*.35),150);
+ say(list.length>1?'You unlocked new treasures!':`You unlocked the ${list[0].name}!`)},ms)}
+let toastT=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;t.classList.remove('in');void t.offsetWidth;t.classList.add('in');clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3600);say(m)}
+
 /* ---------- drawing pad, shared by every view; points kept in the view's own units so ink survives resizes ---------- */
 let penSeen=false;
-function pad(cv,box,lw,onStart,onEnd){
+function pad(cv,box,lw,onStart,onEnd,inkFx){
  const ctx=cv.getContext('2d');let strokes=[],cur=null;
  const fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);redraw()};
- const seg=(a,b)=>{ctx.lineWidth=lw*(.55+b[2]*.9);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+ const seg=(a,b,i=0)=>{const f=inkFx&&inkFx();if(f==='rainbow')ctx.strokeStyle=`hsl(${(i*5)%360} 85% 55%)`;
+  ctx.lineWidth=lw*(.55+b[2]*.9);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  if(f==='glitter'){const h=Math.abs(Math.sin(b[0]*12.9898+b[1]*78.233)*43758.5453)%1;/* same sparkles on every redraw */
+   if(h<.22){ctx.fillStyle=h<.11?'#fff':'#fff3a0';ctx.beginPath();ctx.arc(b[0]+((h*40)%1-.5)*lw,b[1]+((h*70)%1-.5)*lw,lw*.28,0,7);ctx.fill()}}};
  const style=()=>{ctx.strokeStyle=getComputedStyle(cv).color;ctx.lineCap=ctx.lineJoin='round'};
  function redraw(){const b=box(),sx=cv.width/b.w,sy=cv.height/b.h;ctx.setTransform(sx,0,0,sy,-b.x*sx,-b.y*sy);ctx.clearRect(b.x,b.y,b.w,b.h);style();
-  for(const s of strokes){if(s.length===1)seg(s[0],s[0]);for(let i=1;i<s.length;i++)seg(s[i-1],s[i])}}
+  for(const s of strokes){if(s.length===1)seg(s[0],s[0]);for(let i=1;i<s.length;i++)seg(s[i-1],s[i],i)}}
  const pt=e=>{const r=cv.getBoundingClientRect(),b=box();return[b.x+(e.clientX-r.left)/r.width*b.w,b.y+(e.clientY-r.top)/r.height*b.h,e.pointerType==='pen'?(e.pressure||.5):.5]};
  cv.addEventListener('pointerdown',e=>{
   if(e.pointerType==='pen'&&!penSeen){penSeen=true;$('#penNote').textContent='Apple Pencil found: finger touches are now ignored while you write.'}
   if(penSeen&&e.pointerType==='touch')return;
   e.preventDefault();cv.setPointerCapture(e.pointerId);onStart&&onStart();style();cur=[pt(e)];strokes.push(cur);seg(cur[0],cur[0])});
  cv.addEventListener('pointermove',e=>{if(!cur||(penSeen&&e.pointerType==='touch'))return;e.preventDefault();
-  const ce=e.getCoalescedEvents&&e.getCoalescedEvents();for(const c of(ce&&ce.length?ce:[e])){const p=pt(c),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<.2)continue;cur.push(p);seg(l,p)}});
+  const ce=e.getCoalescedEvents&&e.getCoalescedEvents();for(const c of(ce&&ce.length?ce:[e])){const p=pt(c),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<.2)continue;cur.push(p);seg(l,p,cur.length-1)}});
  const end=()=>{if(!cur)return;cur=null;onEnd&&onEnd()};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
  const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -137,7 +186,7 @@ const clearStars=()=>$$('#stars svg').forEach(s=>s.classList.remove('on'));
 let autoT=0;const cancelAuto=()=>{clearTimeout(autoT);autoT=0;$$('.btn.check').forEach(b=>b.classList.remove('soon'))};
 const armAuto=(btn,ms,ready,run)=>{cancelAuto();if(S.auto!=='on'||!ready())return;btn.classList.add('soon');autoT=setTimeout(()=>{cancelAuto();run()},ms)};
 const kp=pad($('#ink'),()=>BOX,4,()=>{cancelAuto();stopAnim();miss.innerHTML='';clearStars();$('#check').classList.remove('nudge')},
- ()=>armAuto($('#check'),900,()=>{const s=kp.strokes,g=geo(cur);return s.length>=g.strokes.length||grade(s,moved(g,0,0),false).cov>=.92},check));
+ ()=>armAuto($('#check'),900,()=>{const s=kp.strokes,g=geo(cur);return s.length>=g.strokes.length||grade(s,moved(g,0,0),false).cov>=.92},check),()=>penFx);
 const ease=p=>p<.5?2*p*p:1-((-2*p+2)**2)/2;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
@@ -190,9 +239,11 @@ function check(){
  miss.innerHTML=r.missed.filter((_,i)=>i%2===0).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.1"/>`).join('')
   +r.outside.filter((_,i)=>i%3===0).map(p=>`<circle class="out" cx="${p[0]}" cy="${p[1]}" r="1.3"/>`).join('');
  $$('#stars svg').forEach((el,i)=>{if(i<n){el.style.animationDelay=i*.18+'s';el.classList.add('on')}});
- if(n>(stars[cur]||0)){stars[cur]=n;saveStars();renderKeys();if(n===3){const k=$(`.key[data-c="${cur}"]`);k&&k.classList.add('shine')}}
+ let sticker='';
+ if(n>(stars[cur]||0)){stars[cur]=n;saveStars();renderKeys();if(n===3){const k=$(`.key[data-c="${cur}"]`);k&&k.classList.add('shine');sticker=` New sticker: ${RW.stickers[cur][0]}`}
+  noteUnlocks();flushUnlocks(n===3?2000:1300)}
  const msg=pick(PRAISE[n]);
- fbText.textContent=msg+(n===3?` That looks just like ${cur}.`:tipFor(r,cur));
+ fbText.textContent=msg+(n===3?` That looks just like ${cur}.`+sticker:tipFor(r,cur));
  if(n>=2){react('cheer');sfx.win(n);burst(board,n===3?150:60);if(n===3){board.classList.remove('win');void board.offsetWidth;board.classList.add('win')}}
  else{react('hmm');sfx.soft();if(n===0)$('#play').classList.add('nudge')}
  say(n>=2?msg:n===1?(r.acc<.75?'Good try! Stay inside the letter.':'Good try! Try again.'):"Let's try together. Watch me first.");
@@ -220,15 +271,18 @@ const CH=[
  {id:'big',lbl:'Big numbers',prev:()=>'305',gen:()=>[[rnd(10,99),rnd(10,99),rnd(100,999),rnd(1000,2099)].join('  ')]},
  {id:'name',lbl:'My name',prev:()=>S.name||'',gen:()=>[S.name+' '+S.name]}];
 const MEDAL=['none','bronze','silver','gold'];
+const CH_LOCK={long:'ch-long'};
+const chLocked=id=>CH_LOCK[id]&&!unl(CH_LOCK[id]);
+const levelNow=()=>S.level==='free'&&!unl('ch-free')?'copy':S.level;
 function renderCards(){
- $('#cards').innerHTML=CH.map(c=>{const m=medals[c.id]||0,p=c.prev();
-  return`<button class="card" data-id="${c.id}" aria-label="${esc(c.lbl)}"><span class="pv">${p?esc(p):`<svg class="fc"><use href="#f-${S.kid==='girl'?'girl':'boy'}"/></svg>`}</span><span class="lbl">${esc(c.lbl)}</span>${m?`<svg class="md ${MEDAL[m]}" aria-label="${MEDAL[m]} medal"><use href="#i-medal"/></svg>`:''}</button>`}).join('');
+ $('#cards').innerHTML=CH.map(c=>{const m=medals[c.id]||0,p=c.prev(),lk=chLocked(c.id);
+  return`<button class="card${lk?' locked':''}" data-id="${c.id}" aria-label="${esc(c.lbl)}${lk?' (locked)':''}">${lk?'<svg class="lk"><use href="#i-lock"/></svg>':''}<span class="pv">${p?esc(p):`<svg class="fc"><use href="#f-${S.kid==='girl'?'girl':'boy'}"/></svg>`}</span><span class="lbl">${esc(c.lbl)}</span>${m?`<svg class="md ${MEDAL[m]}" aria-label="${MEDAL[m]} medal"><use href="#i-medal"/></svg>`:''}</button>`}).join('');
 }
 const GAP=16,WORD=48,PIC=86,MARGIN=22;
 let bk=null;/* current challenge: {ch, rows, pages, page, W, results, inks} */
 const page=$('#page'),pageSvg=$('#pageSvg');
 const bp=pad($('#ink3'),()=>bk?{x:0,y:0,w:bk.W,h:bk.H}:{x:0,y:0,w:100,h:100},4,()=>{cancelAuto();$('#bkMiss')&&($('#bkMiss').innerHTML='')},
- ()=>bk&&!bk.checked&&armAuto($('#bkCheck'),1500,()=>{const gs=groupInk();return bk.cells.every((c,i)=>gs[i].length>=c.g.n||grade(gs[i],c.g,c.mode!=='trace').cov>=.92)},checkPage));
+ ()=>bk&&!bk.checked&&armAuto($('#bkCheck'),1500,()=>{const gs=groupInk();return bk.cells.every((c,i)=>gs[i].length>=c.g.n||grade(gs[i],c.g,c.mode!=='trace').cov>=.92)},checkPage),()=>penFx);
 /* hand each stroke to the nearest letter cell on its row */
 function groupInk(){
  const groups=bk.cells.map(()=>[]);
@@ -259,10 +313,11 @@ function wrapRows(content,W){
 const RH={trace:135,copy:135,free:185};
 function startChallenge(id){
  const ch=CH.find(c=>c.id===id);
+ if(chLocked(id)){toast(hint(item(CH_LOCK[id])));return}
  if(id==='name'&&!S.name.trim()){openSettings();setTimeout(()=>$('#kidName').focus(),50);return}
  $('#chList').hidden=true;$('#book').hidden=false;
  const pw=$('#book').clientWidth,W=Math.round(clamp(pw/1.6,300,900));
- const rows=wrapRows(ch.gen(),W),lv=S.level;
+ const rows=wrapRows(ch.gen(),W),lv=levelNow();
  const all=lv==='copy'?rows.flatMap(r=>[{items:r,mode:'trace'},{items:r,mode:'copy'}]):rows.map(r=>({items:r,mode:lv}));
  const scale=pw/W,avail=Math.max(260,innerHeight-$('#page').getBoundingClientRect().top-90);
  let per=clamp(Math.floor(avail/(RH[lv]*scale)),1,5);if(lv==='copy'&&per>1)per-=per%2;
@@ -322,16 +377,16 @@ function finish(){
  const got=bk.results.reduce((a,r)=>a+(r?r.got:0),0),max=bk.pages.reduce((a,p,i)=>a+(bk.results[i]?bk.results[i].max:0),0)||1,ratio=got/max;
  const tier=ratio>=.85?3:ratio>=.65?2:ratio>=.4?1:0;
  bk.done=false;
- if(tier>(medals[bk.ch.id]||0)){medals[bk.ch.id]=tier;saveMedals()}
+ if(tier>(medals[bk.ch.id]||0)){medals[bk.ch.id]=tier;saveMedals();noteUnlocks()}
  const bm=$('#bigMedal');bm.setAttribute('class','bigmedal '+MEDAL[tier]);
  $('#medTitle').textContent=tier?`${MEDAL[tier][0].toUpperCase()+MEDAL[tier].slice(1)} medal!`:'Keep practising!';
  $('#medSum').textContent=`You got ${got} of ${max} stars.`;
  openSheet('#medalSheet');
  if(tier){sfx.fanfare();setTimeout(()=>{confetti(tier===3?220:110,innerWidth/2,innerHeight*.35)},150);say(`You won a ${MEDAL[tier]} medal!`)}else{sfx.soft();say("Good work! Let's practise some more.")}
 }
-function syncLevel(){$$('#lv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.level))}
+function syncLevel(){const lv=levelNow(),lk=!unl('ch-free');$$('#lv button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.l===lv);b.classList.toggle('locked',b.dataset.l==='free'&&lk)})}
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b){sfx.tap();startChallenge(b.dataset.id)}});
-$('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!bk)return;S.level=b.dataset.l;saveS();sfx.tap();startChallenge(bk.ch.id)});
+$('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!bk)return;if(b.classList.contains('locked')){toast(hint(item('ch-free')));return}S.level=b.dataset.l;saveS();sfx.tap();startChallenge(bk.ch.id)});
 $('#bkBack').onclick=()=>{cancelAuto();bk=null;$('#book').hidden=true;$('#chList').hidden=false;renderCards()};
 $('#bkUndo').onclick=()=>{cancelAuto();if(bk)bk.checked=false;bp.undo();$('#bkMiss').innerHTML='';$('#bkStars').innerHTML=''};
 $('#bkClear').onclick=()=>{cancelAuto();if(bk)bk.checked=false;bp.clear();$('#bkMiss').innerHTML='';$('#bkStars').innerHTML=''};
@@ -339,6 +394,42 @@ $('#bkCheck').onclick=checkPage;
 $('#bkNext').onclick=()=>{$('#bkNext').classList.remove('nudge');bk.page++;renderPage();sfx.tap()};
 $('#medAgain').onclick=()=>{const id=bk&&bk.ch.id;closeSheet($('#medalSheet'));id&&startChallenge(id)};
 $('#medDone').addEventListener('click',()=>$('#bkBack').click());
+
+/* ---------- Kids: treasures ---------- */
+const STK=[...Object.keys(G.upper),...Object.keys(G.lower),...Object.keys(G.digits)];
+function tileArt(r){
+ if(r.k==='pen'){const c=r.v==='rainbow'?'url(#rbw)':r.col||'var(--pen)';
+  return`<svg class="ta" viewBox="0 0 60 40"><path d="M7 29c7-22 14-22 18-6s11 17 16-2 9-13 12-9" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>${r.v==='glitter'?'<g fill="#fff"><circle cx="17" cy="15" r="1.6"/><circle cx="33" cy="31" r="1.4"/><circle cx="47" cy="17" r="1.6"/></g>':''}</svg>`}
+ if(r.k==='buddy'){const b=r.v||(S.kid==='girl'?'bunny':'robot');return`<svg class="ta" viewBox="0 0 120 120">${buddyArt(b)}</svg>`}
+ if(r.k==='dress'){const b=buddyOf();return`<svg class="ta" viewBox="0 0 120 120">${buddyArt(b)}${dressSvg(b,[r.v])}</svg>`}
+ if(r.k==='scene')return`<span class="ta sc" data-sc="${r.v||(S.kid==='girl'?'girl':'boy')}"></span>`;
+ return`<span class="ta em">${r.em}</span>`}
+function tile(r,st){
+ const ok=has(r,st),on=ok&&r.k!=='ch'&&(r.k==='dress'?dressOn(r.slot)===r.v:eq(r.k)===r.v),[h,w]=r.need?r.need(st):[1,1];
+ return`<button class="tile${ok?'':' locked'}" data-id="${r.id}"${ok&&r.k!=='ch'?` aria-pressed="${on}"`:''} aria-label="${esc(r.name)}${ok?'':' (locked)'}">${tileArt(r)}<span class="tn">${esc(r.name)}</span>`
+  +(ok?'':`<span class="pg"><i style="width:${Math.min(100,h/w*100)}%"></i></span><svg class="lk"><use href="#i-lock"/></svg>`)+'</button>'}
+function renderTreasure(){
+ const st=stats(),b=buddyOf(),got=STK.filter(c=>stars[c]===3).length;
+ let h=`<div class="me"><svg viewBox="0 0 120 120">${buddyArt(b)}${dressSvg(b,dressNow())}</svg><div><b>${st.tot}</b> <svg class="ic"><use href="#i-star"/></svg><br><b>${got}</b> / ${STK.length} 🌟</div></div>`;
+ h+=`<section><h2><span aria-hidden="true">🌟</span> Stickers <small>${got} of ${STK.length}</small></h2><div class="stk">`
+  +STK.map(c=>{const g=stars[c]===3,[e,w]=RW.stickers[c];return`<button class="sk${g?' got':''}" data-c="${c}" aria-label="${g?esc(`${c}: ${w}`):`${c}, not won yet`}"><span class="e">${g?e:''}</span><b>${c}</b></button>`}).join('')+'</div></section>';
+ for(const kd of RW.kinds)h+=`<section><h2><span aria-hidden="true">${kd.icon}</span> ${kd.title}</h2><div class="tiles">${RW.items.filter(r=>r.k===kd.k).map(r=>tile(r,st)).join('')}</div></section>`;
+ $('#tr').innerHTML=h}
+$('#tr').addEventListener('click',e=>{
+ const sk=e.target.closest('.sk');
+ if(sk){const c=sk.dataset.c;sfx.tap();
+  if(stars[c]===3){const w=RW.stickers[c][1];say(c in G.digits?`${c}. ${w}!`:`${c} is for ${w}`);sk.classList.remove('wig');void sk.offsetWidth;sk.classList.add('wig')}
+  else{/* go and practise that one */set=c in G.digits?'digits':c in G.lower?'lower':'upper';$$('#setSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===set));
+   cur=c;const ready=kidsReady;location.hash='kids';if(ready)choose(c,true)}
+  return}
+ const t=e.target.closest('.tile');if(!t)return;const r=item(t.dataset.id),st=stats();sfx.tap();
+ if(!has(r,st)){toast(hint(r,st));return}
+ if(r.k==='ch'){toast(`${r.name} is open!`);return}
+ if(r.k==='dress'){S.dress=Object.assign({},S.dress);S.dress[r.slot]=dressOn(r.slot)===r.v?'':r.v}else S[r.k]=r.v;
+ saveS();apply();renderTreasure();
+ if(r.k==='fx')confetti(140,innerWidth/2,innerHeight*.4);else say(r.name);
+});
+$('#unGo').onclick=()=>{closeSheet($('#unlockSheet'));location.hash='treasure'};
 
 /* ---------- Grown-ups ---------- */
 const paper=$('#paper'),lines=$('#lines'),mc=document.createElement('canvas').getContext('2d');
@@ -381,11 +472,11 @@ function refreshProgress(){
 /* ---------- sheets and settings ---------- */
 let lastFocus=null;
 function openSheet(id){lastFocus=document.activeElement;const s=$(id);s.hidden=false;s.querySelector('.panel').focus()}
-function closeSheet(s){s.hidden=true;$('#resetAsk').hidden=true;$('#resetBtn').hidden=false;lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function closeSheet(s){s.hidden=true;$('#resetAsk').hidden=true;$('#resetBtn').hidden=false;lastFocus&&lastFocus.focus&&lastFocus.focus();flushUnlocks(400)}
 $$('.sheet').forEach(s=>{s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))closeSheet(s)})});
 addEventListener('keydown',e=>{if(e.key==='Escape'){const s=$$('.sheet').find(x=>!x.hidden);s&&closeSheet(s)}});
 function syncOpts(){$$('.opt').forEach(o=>{const k=o.dataset.set;o.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[k]===b.dataset.v))})}
-$$('.opt').forEach(o=>o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[o.dataset.set]=b.dataset.v;saveS();apply();syncOpts();refreshProgress();sfx.tap();if(document.body.dataset.view==='kidpick'&&S.kid)show()}));
+$$('.opt').forEach(o=>o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[o.dataset.set]=b.dataset.v;saveS();apply();syncOpts();refreshProgress();sfx.tap();if(document.body.dataset.view==='kidpick'&&S.kid)show();if(document.body.dataset.view==='treasure')renderTreasure()}));
 function openSettings(){syncOpts();refreshProgress();$('#kidName').value=S.name;if(navigator.share)$('#shareLink').hidden=false;openSheet('#settings')}
 $('#setBtn').onclick=openSettings;
 $('#kidName').oninput=e=>{S.name=e.target.value.slice(0,16);saveS();if(!bk&&document.body.dataset.view==='challenges')renderCards()};
@@ -393,10 +484,10 @@ $('#copyLink').onclick=async()=>{const i=$('#link');try{await navigator.clipboar
 $('#shareLink').onclick=()=>{navigator.share({title:'My Write Along progress',url:$('#link').value}).catch(()=>{})};
 $('#resetBtn').onclick=()=>{$('#resetAsk').hidden=false;$('#resetBtn').hidden=true};
 $('#resetNo').onclick=()=>{$('#resetAsk').hidden=true;$('#resetBtn').hidden=false};
-$('#resetYes').onclick=()=>{stars={};medals={};saveStars();saveMedals();renderKeys();renderCards();refreshProgress();$('#resetAsk').hidden=true;$('#resetBtn').hidden=false};
+$('#resetYes').onclick=()=>{stars={};medals={};saveStars();saveMedals();seen={};save('wa-seen',seen);unlockQ=[];renderKeys();renderCards();refreshProgress();apply();$('#resetAsk').hidden=true;$('#resetBtn').hidden=false};
 
 let pending=null;
-$('#impYes').onclick=()=>{if(pending){stars=pending.stars;medals=pending.medals;saveStars();saveMedals();if(pending.kid)S.kid=pending.kid;S.labels=pending.labels;S.rating=pending.rating;saveS();renderKeys();apply()}pending=null;closeSheet($('#importSheet'));location.hash='kids'};
+$('#impYes').onclick=()=>{if(pending){stars=pending.stars;medals=pending.medals;saveStars();saveMedals();markSeen();if(pending.kid)S.kid=pending.kid;S.labels=pending.labels;S.rating=pending.rating;saveS();renderKeys();apply()}pending=null;closeSheet($('#importSheet'));location.hash='kids'};
 
 /* ---------- fullscreen ---------- */
 const fsEl=root,fsReq=fsEl.requestFullscreen||fsEl.webkitRequestFullscreen,fsExit=document.exitFullscreen||document.webkitExitFullscreen;
@@ -408,7 +499,9 @@ if(fsReq){$('#fsBtn').hidden=false;
 
 /* ---------- views ---------- */
 function apply(){root.dataset.labels=S.labels;const v=document.body.dataset.view;
- if((v==='kids'||v==='challenges')&&S.kid)root.dataset.kid=S.kid;else delete root.dataset.kid;
+ const kidView=(v==='kids'||v==='challenges'||v==='treasure')&&S.kid;
+ if(kidView)root.dataset.kid=S.kid;else delete root.dataset.kid;
+ applyRewards(kidView);
  if(v==='grown-ups')root.dataset.mocha='';else delete root.dataset.mocha;
  const m=$('meta[name=theme-color]');m&&m.setAttribute('content',v==='grown-ups'?'#11111b':{girl:'#d9468a',boy:'#1769d1'}[root.dataset.kid]||'#1f3a93');
  $$('.mode a').forEach(a=>a.setAttribute('aria-current',a.dataset.m===v?'page':'false'));
@@ -417,13 +510,14 @@ function show(){
  let h=location.hash.slice(1);
  if(h.startsWith('p-')){pending=decode(h);try{history.replaceState(null,'',location.href.split('#')[0]+'#home')}catch(e){}h='home';
   if(pending){$('#impSum').textContent=summary(pending.stars,pending.medals);setTimeout(()=>openSheet('#importSheet'))}}
- const kidsView=h==='kids'||h==='challenges';
+ const kidsView=h==='kids'||h==='challenges'||h==='treasure';
  const v=kidsView?(S.kid?h:'kidpick'):h==='grown-ups'?'grown-ups':'home';
  document.body.dataset.view=v;
  $$('main.view').forEach(m=>m.hidden=m.id!=='v-'+v);
  apply();
  if(v==='kids'&&!kidsReady){kidsReady=true;renderKeys();choose(cur,false)}
  if(v==='challenges'&&!bk){$('#book').hidden=true;$('#chList').hidden=false;renderCards()}
+ if(v==='treasure')renderTreasure();
  if(v==='grown-ups')relayout();
  scrollTo(0,0);
 }

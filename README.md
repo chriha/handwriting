@@ -8,11 +8,12 @@ A handwriting practice site for kids and grown-ups, made for a tablet and an App
 - Pick a girl or boy look, each with its own colours, buddy and confetti.
 - **Practise**: capital letters, small letters and numbers. Watch the animated stroke order, trace the grey letter and earn up to 3 stars. The letter is checked by itself once it's finished; the star button checks it any time.
 - **Challenges**: pages laid out like an exercise book (letter rows, A–Z, a–z, 1–10, short and long words with pictures, big numbers, the child's own name). Three levels: trace, trace and copy, or on my own. Finishing a challenge earns a bronze, silver or gold medal.
+- **Treasures**: stars and medals unlock stickers, pens, buddies, dress-up, backgrounds, confetti styles and two challenges (see below).
 
 **Grown-ups**
 - Trace a sentence in a joined, semi-joined or print style on lined paper, then copy it on the line below. Uses the Catppuccin Mocha colour theme.
 
-**Settings**
+**Settings** (kids only; the grown-ups area has none)
 - Kids look, icons only or icons with words, star rating (gentle, normal, strict), automatic checking, sound and voice, and the name for the "My name" challenge.
 - Progress (stars, medals, look and rating) is saved in the browser. A link or QR code moves it to another device.
 
@@ -35,12 +36,34 @@ It needs an internet connection for the Google Fonts and for the QR code library
 | `index.html` | All views, dialogs and SVG icons |
 | `css/app.css` | Styles, kid themes and the grown-ups theme |
 | `js/glyphs.js` | Stroke paths for every letter and number, in drawing order |
+| `js/rewards.js` | Unlockables: stickers, items, what unlocks them, buddy dress-up art |
 | `js/app.js` | Drawing pad, stroke animation, rating, challenges, settings and the progress link |
 | `manifest.webmanifest`, `icons/` | Home-screen app icon and metadata |
 
 ## How rating works
 
 Each letter is sampled along its strokes. A letter earns stars only when the ink both **covers** the letter's path and **stays on** it, so scribbles don't score. Normal and strict also need every line to start at its green number, with the right number of lines. Copied letters (when the child isn't tracing) are compared by shape, not by exact position.
+
+## Unlockables
+
+Unlocks are never stored: they are worked out from stars and medals each time, so they travel with the progress link. Only the choice of what to use is saved (in the browser). A new unlock is announced once, with a reveal; locked items show what is still needed.
+
+| What | Unlocks when |
+| --- | --- |
+| Sticker for each letter and number | That character gets 3 stars |
+| Red, green, purple, rainbow, glitter pen | 10, 25, 50, 100, 150 stars in total |
+| Party hat, glasses, bow tie | A star on every capital letter, small letter, number |
+| Crown | 3 stars on all 62 characters |
+| Dino, cat, unicorn buddies | 3 stars on every number, capital letter, small letter |
+| Dragon buddy | 3 gold medals |
+| Under the sea, jungle, space backgrounds | First medal, first silver, first gold |
+| Fireworks, bubbles, snow confetti | 3 stars on 5, 15, 30 characters |
+| Long words challenge | A medal in Short words |
+| "On my own" level | 2 medals |
+
+## Ideas
+
+- Daily streaks (e.g. practised 3 days in a row). Needs dates stored, and streaks would not travel with the progress link.
 
 ## Progress link format
 

@@ -36,6 +36,9 @@
  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 5.5V5a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 4 5v9a1.5 1.5 0 0 0 1.5 1.5H6" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <defs><linearGradient id="rbw" x1="0" x2="1"><stop offset="0" stop-color="#ff5a4e"/><stop offset=".25" stop-color="#ffb020"/><stop offset=".5" stop-color="#19b36b"/><stop offset=".75" stop-color="#1769d1"/><stop offset="1" stop-color="#a35de0"/></linearGradient></defs>
+ <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-1.5-3-6-4-6-1.5S9.5 7 12 7zM12 7c1.5-3 6-4 6-1.5S14.5 7 12 7z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
  <symbol id="f-girl" viewBox="0 0 120 120"><circle cx="22" cy="58" r="15" fill="#6b3a2a"/><circle cx="98" cy="58" r="15" fill="#6b3a2a"/><circle cx="60" cy="62" r="38" fill="#ffd9b8"/><path d="M22 58c0-26 17-38 38-38s38 12 38 38c-8-12-22-20-38-20S30 46 22 58z" fill="#6b3a2a"/><path d="M80 24l14-10 4 16zM80 24l-4 17 17-5z" fill="#ff5fa2"/><circle cx="82" cy="27" r="4" fill="#ff86b9"/><circle cx="46" cy="64" r="5" fill="#2b1d1a"/><circle cx="74" cy="64" r="5" fill="#2b1d1a"/><circle cx="47.5" cy="62.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="62.5" r="1.6" fill="#fff"/><circle cx="38" cy="76" r="6" fill="#ffadc8"/><circle cx="82" cy="76" r="6" fill="#ffadc8"/><path d="M50 80q10 9 20 0" fill="none" stroke="#2b1d1a" stroke-width="3.5" stroke-linecap="round"/></symbol>
  <symbol id="f-boy" viewBox="0 0 120 120"><circle cx="60" cy="64" r="38" fill="#ffd9b8"/><path d="M22 58c0-24 16-38 38-38s38 14 38 38l-8-6-6 8-8-10-8 9-8-10-8 10-8-9-8 9-6-8z" fill="#3b2a20"/><circle cx="21" cy="66" r="7" fill="#ffcaa3"/><circle cx="99" cy="66" r="7" fill="#ffcaa3"/><circle cx="46" cy="66" r="5" fill="#2b1d1a"/><circle cx="74" cy="66" r="5" fill="#2b1d1a"/><circle cx="47.5" cy="64.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="64.5" r="1.6" fill="#fff"/><circle cx="38" cy="78" r="5.5" fill="#ffb59a"/><circle cx="82" cy="78" r="5.5" fill="#ffb59a"/><path d="M48 82q12 11 24 0" fill="none" stroke="#2b1d1a" stroke-width="3.5" stroke-linecap="round"/></symbol>
 </svg>
@@ -45,7 +48,7 @@
 <header class="top">
  <button class="ib" id="homeBtn" aria-label="Home"><svg class="ic"><use href="#i-home"/></svg></button>
  <a class="brand" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="2" width="30" height="30" rx="9" fill="#fff"/><path d="M8 25 L17 8 L26 25 M12 19 H22" fill="none" stroke="var(--band)" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="25" r="2.6" fill="#ffc93c"/></svg>Write Along</a>
- <nav class="mode" aria-label="Kids mode"><a href="#kids" data-m="kids" aria-label="Practise"><svg class="ic"><use href="#i-pencil"/></svg><span class="lbl">Practise</span></a><a href="#challenges" data-m="challenges" aria-label="Challenges"><svg class="ic"><use href="#i-trophy"/></svg><span class="lbl">Challenges</span></a></nav>
+ <nav class="mode" aria-label="Kids mode"><a href="#kids" data-m="kids" aria-label="Practise"><svg class="ic"><use href="#i-pencil"/></svg><span class="lbl">Practise</span></a><a href="#challenges" data-m="challenges" aria-label="Challenges"><svg class="ic"><use href="#i-trophy"/></svg><span class="lbl">Challenges</span></a><a href="#treasure" data-m="treasure" aria-label="My treasures"><svg class="ic"><use href="#i-gift"/></svg><span class="lbl">Treasures</span></a></nav>
  <button class="ib" id="fsBtn" aria-label="Fullscreen" hidden><svg class="ic"><use href="#i-full"/></svg></button>
  <button class="ib" id="setBtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
 </header>
@@ -94,10 +97,15 @@
   </div>
  </section>
  <aside class="picker">
-  <div class="buddy" id="buddy" aria-hidden="true">
+  <div class="buddy" id="buddy" aria-hidden="true"><div class="bw">
    <svg class="bunny" viewBox="0 0 120 120"><g class="ears"><ellipse cx="44" cy="32" rx="10" ry="27" fill="#fff" stroke="#f2b8d2" stroke-width="2"/><ellipse cx="44" cy="34" rx="4.5" ry="18" fill="#ffc6de"/><ellipse cx="76" cy="32" rx="10" ry="27" fill="#fff" stroke="#f2b8d2" stroke-width="2"/><ellipse cx="76" cy="34" rx="4.5" ry="18" fill="#ffc6de"/></g><path d="M78 46l16-9 1 17zM78 46l-4 17 16-6z" fill="#a35de0"/><circle cx="80" cy="49" r="4" fill="#c18cf0"/><circle cx="60" cy="74" r="34" fill="#fff" stroke="#f2b8d2" stroke-width="2"/><g class="eyes"><circle cx="47" cy="70" r="5" fill="#3a2436"/><circle cx="73" cy="70" r="5" fill="#3a2436"/></g><circle cx="48.5" cy="68.5" r="1.6" fill="#fff"/><circle cx="74.5" cy="68.5" r="1.6" fill="#fff"/><circle cx="38" cy="82" r="6" fill="#ffc6de"/><circle cx="82" cy="82" r="6" fill="#ffc6de"/><path d="M57 80h6l-3 3z" fill="#ff86b9"/><path class="mouth" d="M53 86q7 7 14 0" fill="none" stroke="#3a2436" stroke-width="3" stroke-linecap="round"/></svg>
    <svg class="robot" viewBox="0 0 120 120"><line x1="60" y1="16" x2="60" y2="32" stroke="#4a5a7a" stroke-width="4"/><circle class="bulb" cx="60" cy="13" r="7" fill="#ffb020"/><rect x="14" y="52" width="12" height="24" rx="5" fill="#19b36b"/><rect x="94" y="52" width="12" height="24" rx="5" fill="#19b36b"/><rect x="22" y="30" width="76" height="66" rx="18" fill="#1769d1"/><rect x="31" y="40" width="58" height="40" rx="11" fill="#0b2a55"/><g class="eyes"><circle cx="48" cy="58" r="6" fill="#6ff0ff"/><circle cx="72" cy="58" r="6" fill="#6ff0ff"/></g><path class="mouth" d="M50 69q10 7 20 0" fill="none" stroke="#6ff0ff" stroke-width="3" stroke-linecap="round"/><rect x="40" y="96" width="40" height="12" rx="4" fill="#4a5a7a"/></svg>
-  </div>
+   <svg class="cat" viewBox="0 0 120 120"><path d="M30 52 32 18l24 22zM90 52l-2-34-24 22z" fill="#f59a3c"/><path d="M35 45l1-19 14 14zM85 45l-1-19-14 14z" fill="#ffc6de"/><circle cx="60" cy="70" r="34" fill="#ffb766"/><path d="M60 37v9M50 39l2 8M70 39l-2 8" stroke="#e07f22" stroke-width="4" stroke-linecap="round"/><g class="eyes"><ellipse cx="47" cy="66" rx="5" ry="6" fill="#2b1d1a"/><ellipse cx="73" cy="66" rx="5" ry="6" fill="#2b1d1a"/></g><circle cx="48.5" cy="64" r="1.6" fill="#fff"/><circle cx="74.5" cy="64" r="1.6" fill="#fff"/><path d="M56 76h8l-4 4z" fill="#ff86b9"/><path class="mouth" d="M52 84q4 4 8 0 4 4 8 0" fill="none" stroke="#2b1d1a" stroke-width="2.5" stroke-linecap="round"/><path d="M20 74l17 2M20 84l17-2M100 74l-17 2M100 84l-17-2" stroke="#7a4a20" stroke-width="1.8" stroke-linecap="round"/></svg>
+   <svg class="dino" viewBox="0 0 120 120"><path d="M38 42l6-15 9 10 7-15 7 15 9-10 6 15z" fill="#ffb020"/><circle cx="60" cy="70" r="34" fill="#5cc86f"/><ellipse cx="60" cy="87" rx="22" ry="13" fill="#8fe09c"/><circle cx="53" cy="83" r="2" fill="#2f7a3c"/><circle cx="67" cy="83" r="2" fill="#2f7a3c"/><g class="eyes"><circle cx="47" cy="63" r="6.5" fill="#fff"/><circle cx="73" cy="63" r="6.5" fill="#fff"/><circle cx="48" cy="64" r="3.6" fill="#1d2b1f"/><circle cx="72" cy="64" r="3.6" fill="#1d2b1f"/></g><path class="mouth" d="M48 93q12 8 24 0" fill="none" stroke="#2f7a3c" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="76" r="4.5" fill="#ffadc8" opacity=".75"/><circle cx="85" cy="76" r="4.5" fill="#ffadc8" opacity=".75"/></svg>
+   <svg class="unicorn" viewBox="0 0 120 120"><path d="M34 48l2-22 14 14zM86 48l-2-22-14 14z" fill="#fff" stroke="#e3c9f2" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="70" r="34" fill="#fff" stroke="#e3c9f2" stroke-width="2"/><path d="M54 40 60 8l6 32z" fill="#ffd36b"/><path d="M56 31l8-3M57 23l7-3M58 16l4-1.5" stroke="#e6a92a" stroke-width="2"/><path d="M27 62c-7-17 6-30 21-27-8 6-10 16-6 26-6-2-10 0-15 1z" fill="#b58cf0"/><path d="M29 72c-8-6-6-17 0-21 0 8 4 14 10 16z" fill="#ff86b9"/><g class="eyes"><circle cx="47" cy="66" r="5" fill="#3a2436"/><circle cx="73" cy="66" r="5" fill="#3a2436"/></g><circle cx="48.5" cy="64.5" r="1.6" fill="#fff"/><circle cx="74.5" cy="64.5" r="1.6" fill="#fff"/><circle cx="38" cy="78" r="6" fill="#ffc6de"/><circle cx="82" cy="78" r="6" fill="#ffc6de"/><path class="mouth" d="M53 84q7 7 14 0" fill="none" stroke="#3a2436" stroke-width="3" stroke-linecap="round"/></svg>
+   <svg class="dragon" viewBox="0 0 120 120"><path d="M28 62 5 38l9 23-11 8 22 7zM92 62l23-24-9 23 11 8-22 7z" fill="#8b4fd8"/><path d="M42 42l-4-18 12 14zM78 42l4-18-12 14z" fill="#ffc93c"/><circle cx="60" cy="70" r="34" fill="#e5484d"/><path d="M60 37l4 6-4 4-4-4z" fill="#ffc93c"/><ellipse cx="60" cy="88" rx="18" ry="11" fill="#ff8a7a"/><circle cx="54" cy="85" r="2" fill="#8e1f24"/><circle cx="66" cy="85" r="2" fill="#8e1f24"/><g class="eyes"><circle cx="47" cy="64" r="6" fill="#fff6c9"/><circle cx="73" cy="64" r="6" fill="#fff6c9"/><ellipse cx="47" cy="64" rx="2" ry="4.5" fill="#2b1d1a"/><ellipse cx="73" cy="64" rx="2" ry="4.5" fill="#2b1d1a"/></g><path class="mouth" d="M50 95q10 6 20 0" fill="none" stroke="#8e1f24" stroke-width="3" stroke-linecap="round"/></svg>
+   <svg class="acc" id="acc" viewBox="0 0 120 120"></svg>
+  </div></div>
   <div class="seg" id="setSeg"><button data-s="upper" aria-pressed="true">ABC</button><button data-s="lower" aria-pressed="false">abc</button><button data-s="digits" aria-pressed="false">123</button></div>
   <div class="keys" id="keys"></div>
   <p class="pen lbl" id="penNote">Draw with a finger or an Apple Pencil.</p>
@@ -127,6 +135,11 @@
   <div class="page" id="page"><svg id="pageSvg" aria-hidden="true"></svg><canvas id="ink3" aria-label="Exercise book page"></canvas></div>
   <p class="bkfb lbl" id="bkFb" aria-live="polite"></p>
  </section>
+</main>
+
+<main class="view treasure" id="v-treasure" hidden>
+ <h1 class="lbl">My treasures</h1>
+ <div id="tr"></div>
 </main>
 
 <main class="view adults" id="v-grown-ups" hidden>
@@ -203,7 +216,17 @@
  </div>
 </div>
 
+<div class="sheet" id="unlockSheet" hidden>
+ <div class="panel narrow medalp" role="dialog" aria-modal="true" aria-labelledby="unTitle" tabindex="-1">
+  <h2 id="unTitle">New treasure!</h2>
+  <div class="unl" id="unList"></div>
+  <div class="row"><button class="btn main" id="unGo"><svg class="ic"><use href="#i-gift"/></svg>My treasures</button><button class="btn" data-close>OK</button></div>
+ </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
 <script src="js/glyphs.js" defer></script>
+<script src="js/rewards.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
