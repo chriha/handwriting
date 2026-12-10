@@ -1,0 +1,47 @@
+# Write Along
+
+A handwriting practice site for kids and grown-ups, made for a tablet and an Apple Pencil (a finger or mouse works too).
+
+## What's inside
+
+**Kids**
+- Pick a girl or boy look, each with its own colours, buddy and confetti.
+- **Practise**: capital letters, small letters and numbers. Watch the animated stroke order, trace the grey letter and earn up to 3 stars. The letter is checked by itself once it's finished; the star button checks it any time.
+- **Challenges**: pages laid out like an exercise book (letter rows, A–Z, a–z, 1–10, short and long words with pictures, big numbers, the child's own name). Three levels: trace, trace and copy, or on my own. Finishing a challenge earns a bronze, silver or gold medal.
+
+**Grown-ups**
+- Trace a sentence in a joined, semi-joined or print style on lined paper, then copy it on the line below. Uses the Catppuccin Mocha colour theme.
+
+**Settings**
+- Kids look, icons only or icons with words, star rating (gentle, normal, strict), automatic checking, sound and voice, and the name for the "My name" challenge.
+- Progress (stars, medals, look and rating) is saved in the browser. A link or QR code moves it to another device.
+
+## Running it
+
+It's a static site with no build step. Serve the folder with any static web server, for example:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>. On an iPad, use *Add to Home Screen* to run it fullscreen like an app.
+
+It needs an internet connection for the Google Fonts and for the QR code library (loaded from cdnjs). Everything else works offline.
+
+## Files
+
+| Path | What it holds |
+| --- | --- |
+| `index.html` | All views, dialogs and SVG icons |
+| `css/app.css` | Styles, kid themes and the grown-ups theme |
+| `js/glyphs.js` | Stroke paths for every letter and number, in drawing order |
+| `js/app.js` | Drawing pad, stroke animation, rating, challenges, settings and the progress link |
+| `manifest.webmanifest`, `icons/` | Home-screen app icon and metadata |
+
+## How rating works
+
+Each letter is sampled along its strokes. A letter earns stars only when the ink both **covers** the letter's path and **stays on** it, so scribbles don't score. Normal and strict also need every line to start at its green number, with the right number of lines. Copied letters (when the child isn't tracing) are compared by shape, not by exact position.
+
+## Progress link format
+
+`#p-{look}{labels}{rating}{62 star digits}-{medal digits}`. The character order is part of the format: new characters or challenges must be **appended** at the end so old links keep loading.

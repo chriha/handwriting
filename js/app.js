@@ -12,7 +12,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- saved settings and progress (this browser only) ---------- */
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const S=Object.assign({kid:null,labels:'icons',sound:'on',voice:'on',rating:'normal',level:'trace',name:''},load('wa-settings',{}));
+const S=Object.assign({kid:null,labels:'icons',sound:'on',voice:'on',rating:'normal',level:'trace',name:'',auto:'on'},load('wa-settings',{}));
 let stars=load('wa-stars',{}),medals=load('wa-medals',{});
 const saveS=()=>save('wa-settings',S),saveStars=()=>save('wa-stars',stars),saveMedals=()=>save('wa-medals',medals);
 
@@ -54,7 +54,7 @@ const burst=(el,n)=>{const r=el.getBoundingClientRect();confetti(n,r.left+r.widt
 
 /* ---------- drawing pad, shared by every view; points kept in the view's own units so ink survives resizes ---------- */
 let penSeen=false;
-function pad(cv,box,lw,onStart){
+function pad(cv,box,lw,onStart,onEnd){
  const ctx=cv.getContext('2d');let strokes=[],cur=null;
  const fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);redraw()};
  const seg=(a,b)=>{ctx.lineWidth=lw*(.55+b[2]*.9);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
@@ -68,7 +68,7 @@ function pad(cv,box,lw,onStart){
   e.preventDefault();cv.setPointerCapture(e.pointerId);onStart&&onStart();style();cur=[pt(e)];strokes.push(cur);seg(cur[0],cur[0])});
  cv.addEventListener('pointermove',e=>{if(!cur||(penSeen&&e.pointerType==='touch'))return;e.preventDefault();
   const ce=e.getCoalescedEvents&&e.getCoalescedEvents();for(const c of(ce&&ce.length?ce:[e])){const p=pt(c),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<.2)continue;cur.push(p);seg(l,p)}});
- const end=()=>{cur=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ const end=()=>{if(!cur)return;cur=null;onEnd&&onEnd()};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
  const ro=new ResizeObserver(fit);ro.observe(cv);
  return{get strokes(){return strokes},set strokes(v){strokes=v;redraw()},clear(){strokes=[];redraw()},undo(){strokes.pop();redraw()},redraw,fit};
@@ -133,7 +133,11 @@ let set='upper',cur='A',guideOn=true,raf=0,kidsReady=false;
 const BOX={x:-12.5,y:0,w:125,h:125};
 const stopAnim=()=>{cancelAnimationFrame(raf);raf=0;anim.innerHTML=''};
 const clearStars=()=>$$('#stars svg').forEach(s=>s.classList.remove('on'));
-const kp=pad($('#ink'),()=>BOX,4,()=>{stopAnim();miss.innerHTML='';clearStars();$('#check').classList.remove('nudge')});
+/* auto-check: once the child pauses after drawing enough of the letter, check it without pressing the star */
+let autoT=0;const cancelAuto=()=>{clearTimeout(autoT);autoT=0;$$('.btn.check').forEach(b=>b.classList.remove('soon'))};
+const armAuto=(btn,ms,ready,run)=>{cancelAuto();if(S.auto!=='on'||!ready())return;btn.classList.add('soon');autoT=setTimeout(()=>{cancelAuto();run()},ms)};
+const kp=pad($('#ink'),()=>BOX,4,()=>{cancelAuto();stopAnim();miss.innerHTML='';clearStars();$('#check').classList.remove('nudge')},
+ ()=>armAuto($('#check'),900,()=>{const s=kp.strokes,g=geo(cur);return s.length>=g.strokes.length||grade(s,moved(g,0,0),false).cov>=.92},check));
 const ease=p=>p<.5?2*p*p:1-((-2*p+2)**2)/2;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
@@ -171,7 +175,7 @@ function play(){
  raf=requestAnimationFrame(step);
 }
 function choose(c,speak){
- cur=c;kp.clear();build();renderKeys();clearStars();
+ cancelAuto();cur=c;kp.clear();build();renderKeys();clearStars();
  fbText.textContent=`Watch how ${c} is written, then trace it. Start at the green 1.`;
  board.classList.remove('pop');void board.offsetWidth;board.classList.add('pop');
  if(speak)sayChar(c);
@@ -180,7 +184,7 @@ function choose(c,speak){
 function react(cls){buddy.classList.remove('cheer','hmm');void buddy.offsetWidth;buddy.classList.add(cls);setTimeout(()=>buddy.classList.remove(cls),1800)}
 const PRAISE={3:['Wonderful!','Super star!','Amazing!','Perfect!'],2:['Great job!','Well done!','So good!'],1:['Good try!'],0:["Let's try together."]};
 function check(){
- const s=kp.strokes;miss.innerHTML='';clearStars();
+ cancelAuto();const s=kp.strokes;miss.innerHTML='';clearStars();
  if(!s.length){fbText.textContent=`Write ${cur} on the board first, then press the star.`;react('hmm');sfx.soft();return}
  const r=grade(s,moved(geo(cur),0,0),false),n=r.n;
  miss.innerHTML=r.missed.filter((_,i)=>i%2===0).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.1"/>`).join('')
@@ -197,8 +201,8 @@ $('#keys').addEventListener('click',e=>{const b=e.target.closest('.key');if(b){s
 $$('#setSeg button').forEach(b=>b.onclick=()=>{sfx.tap();set=b.dataset.s;$$('#setSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));choose(Object.keys(SETS[set])[0],true)});
 $('#play').onclick=()=>{$('#play').classList.remove('nudge');kp.clear();clearStars();play()};
 $('#tgl').onclick=()=>{guideOn=!guideOn;$('#tgl').setAttribute('aria-pressed',guideOn);for(const g of[ghost,ghostLine,marks])g.classList.toggle('off',!guideOn)};
-$('#undo').onclick=()=>{kp.undo();miss.innerHTML=''};
-$('#clear').onclick=()=>{kp.clear();miss.innerHTML='';clearStars()};
+$('#undo').onclick=()=>{cancelAuto();kp.undo();miss.innerHTML=''};
+$('#clear').onclick=()=>{cancelAuto();kp.clear();miss.innerHTML='';clearStars()};
 $('#check').onclick=check;
 $$('.face').forEach(b=>b.onclick=()=>{S.kid=b.dataset.kid;saveS();sfx.win(1);show()});
 
@@ -223,7 +227,15 @@ function renderCards(){
 const GAP=16,WORD=48,PIC=86,MARGIN=22;
 let bk=null;/* current challenge: {ch, rows, pages, page, W, results, inks} */
 const page=$('#page'),pageSvg=$('#pageSvg');
-const bp=pad($('#ink3'),()=>bk?{x:0,y:0,w:bk.W,h:bk.H}:{x:0,y:0,w:100,h:100},4,()=>{$('#bkMiss')&&($('#bkMiss').innerHTML='')});
+const bp=pad($('#ink3'),()=>bk?{x:0,y:0,w:bk.W,h:bk.H}:{x:0,y:0,w:100,h:100},4,()=>{cancelAuto();$('#bkMiss')&&($('#bkMiss').innerHTML='')},
+ ()=>bk&&!bk.checked&&armAuto($('#bkCheck'),1500,()=>{const gs=groupInk();return bk.cells.every((c,i)=>gs[i].length>=c.g.n||grade(gs[i],c.g,c.mode!=='trace').cov>=.92)},checkPage));
+/* hand each stroke to the nearest letter cell on its row */
+function groupInk(){
+ const groups=bk.cells.map(()=>[]);
+ for(const s of bp.strokes){const cx=s.reduce((a,p)=>a+p[0],0)/s.length,cy=s.reduce((a,p)=>a+p[1],0)/s.length;
+  let best=-1,bd=1e9;bk.cells.forEach((c,i)=>{if(cy<c.y0||cy>=c.y1)return;const d=cx<c.x0?c.x0-cx:cx>c.x1?cx-c.x1:0;if(d<bd){bd=d;best=i}});
+  if(best>=0&&bd<60)groups[best].push(s)}
+ return groups}
 function wrapRows(content,W){
  const rows=[];let row=[],x=MARGIN;
  const push=()=>{if(row.length)rows.push(row);row=[];x=MARGIN};
@@ -285,14 +297,13 @@ function renderPage(){
  pageSvg.innerHTML=svg+'<g id="bkMiss"></g><g id="bkStars"></g>';
  $('#pgDots').innerHTML=bk.pages.map((_,i)=>`<i class="${i<bk.page?'done':i===bk.page?'on':''}"></i>`).join('');
  $('#bkNext').hidden=true;$('#bkCheck').hidden=false;$('#bkFb').textContent=bk.pages.length>1?`Page ${bk.page+1} of ${bk.pages.length}`:'';
- bp.clear();bp.fit();
+ bk.checked=false;bp.clear();bp.fit();
 }
 function checkPage(){
+ cancelAuto();
  if(!bp.strokes.length){$('#bkFb').textContent='Write on the lines first, then press the star.';sfx.soft();return}
- const groups=bk.cells.map(()=>[]);
- for(const s of bp.strokes){const cx=s.reduce((a,p)=>a+p[0],0)/s.length,cy=s.reduce((a,p)=>a+p[1],0)/s.length;
-  let best=-1,bd=1e9;bk.cells.forEach((c,i)=>{if(cy<c.y0||cy>=c.y1)return;const d=cx<c.x0?c.x0-cx:cx>c.x1?cx-c.x1:0;if(d<bd){bd=d;best=i}});
-  if(best>=0&&bd<60)groups[best].push(s)}
+ if(bk.done)return;/* the last page is already finishing */
+ const groups=groupInk();bk.checked=true;
  let got=0,ms='',st='';
  bk.cells.forEach((c,i)=>{const r=grade(groups[i],c.g,c.mode!=='trace');got+=r.n;
   if(c.mode==='trace'||!groups[i].length)ms+=r.missed.filter((_,j)=>j%3===0).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.8"/>`).join('');
@@ -305,11 +316,12 @@ function checkPage(){
  if(n>=2){sfx.win(n);burst(page,n===3?120:50)}else sfx.soft();
  say(msg);
  const last=bk.page===bk.pages.length-1;
- if(last)setTimeout(finish,n>=2?1300:700);else{$('#bkNext').hidden=false;$('#bkNext').classList.add('nudge')}
+ if(last){bk.done=true;setTimeout(finish,n>=2?1300:700)}else{$('#bkNext').hidden=false;$('#bkNext').classList.add('nudge')}
 }
 function finish(){
  const got=bk.results.reduce((a,r)=>a+(r?r.got:0),0),max=bk.pages.reduce((a,p,i)=>a+(bk.results[i]?bk.results[i].max:0),0)||1,ratio=got/max;
  const tier=ratio>=.85?3:ratio>=.65?2:ratio>=.4?1:0;
+ bk.done=false;
  if(tier>(medals[bk.ch.id]||0)){medals[bk.ch.id]=tier;saveMedals()}
  const bm=$('#bigMedal');bm.setAttribute('class','bigmedal '+MEDAL[tier]);
  $('#medTitle').textContent=tier?`${MEDAL[tier][0].toUpperCase()+MEDAL[tier].slice(1)} medal!`:'Keep practising!';
@@ -320,9 +332,9 @@ function finish(){
 function syncLevel(){$$('#lv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.level))}
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b){sfx.tap();startChallenge(b.dataset.id)}});
 $('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!bk)return;S.level=b.dataset.l;saveS();sfx.tap();startChallenge(bk.ch.id)});
-$('#bkBack').onclick=()=>{bk=null;$('#book').hidden=true;$('#chList').hidden=false;renderCards()};
-$('#bkUndo').onclick=()=>{bp.undo();$('#bkMiss').innerHTML='';$('#bkStars').innerHTML=''};
-$('#bkClear').onclick=()=>{bp.clear();$('#bkMiss').innerHTML='';$('#bkStars').innerHTML=''};
+$('#bkBack').onclick=()=>{cancelAuto();bk=null;$('#book').hidden=true;$('#chList').hidden=false;renderCards()};
+$('#bkUndo').onclick=()=>{cancelAuto();if(bk)bk.checked=false;bp.undo();$('#bkMiss').innerHTML='';$('#bkStars').innerHTML=''};
+$('#bkClear').onclick=()=>{cancelAuto();if(bk)bk.checked=false;bp.clear();$('#bkMiss').innerHTML='';$('#bkStars').innerHTML=''};
 $('#bkCheck').onclick=checkPage;
 $('#bkNext').onclick=()=>{$('#bkNext').classList.remove('nudge');bk.page++;renderPage();sfx.tap()};
 $('#medAgain').onclick=()=>{const id=bk&&bk.ch.id;closeSheet($('#medalSheet'));id&&startChallenge(id)};

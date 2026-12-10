@@ -100,6 +100,9 @@ canvas{touch-action:none;color:var(--pen)}
 [data-labels=icons] .kids .lbl,[data-labels=icons] .kidpick .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .btn.nudge{animation:nudge 1s ease-in-out 3}
 @keyframes nudge{30%{transform:scale(1.14)}60%{transform:scale(.96)}}
+.btn.check.soon{animation:soon .7s ease-in-out infinite alternate}
+@keyframes soon{to{transform:scale(1.08);box-shadow:0 0 0 6px color-mix(in srgb,var(--sun) 45%,transparent)}}
+@media (prefers-reduced-motion:reduce){.btn.check.soon{animation:none;outline:3px solid var(--sun);outline-offset:3px}}
 
 .fb{min-height:88px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .fb p{margin:0;text-align:center;font-size:18px;max-width:34em}
