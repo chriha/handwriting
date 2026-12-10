@@ -35,7 +35,21 @@ Then open <http://localhost:8000>. On an iPad, use *Add to Home Screen* to run i
 
 It's free, with every feature included. The landing page and the bottom of Settings link to [Ko-fi](https://ko-fi.com/Y3N82C6Z8C) for anyone who wants to support the work.
 
-It needs an internet connection for the Google Fonts and for the QR code library (loaded from cdnjs). Everything else works offline.
+It makes no requests to other sites: the fonts (`fonts/`, `css/fonts.css`) and the QR code library (`js/vendor/`) are served from the site itself, so once loaded it works offline. Keep it that way, because the privacy policy promises it. The voice uses only voices installed on the device (`localService`) and stays quiet if there are none, so no text goes to an online speech service.
+
+## Legal pages
+
+`#imprint` (or `#impressum`) and `#privacy` (or `#datenschutz`) open the Impressum and the privacy page, in German or English depending on the language setting. The privacy page starts with a short, plain-language summary, followed by the full policy. They are linked from the bottom of the landing page and of Settings. The text lives in `index.html` (`#v-legal`): if the site starts storing, sending or loading anything new, update both languages and both versions there.
+
+## Contact details
+
+The email address and postal address appear nowhere in plain text, not in `index.html` and not in the JavaScript, so bots that scrape the page source or this repository don't find them. They are stored encoded in `CONTACT` in `js/app.js` and written into the `data-c` placeholders (`m` email, `s` street, `c` postcode and town) only when the Impressum or privacy page is shown. Visitors see a normal address and a working mailto link. The Settings "Send feedback" button builds its mailto link only when tapped, with the app version, language, screen size and browser filled in below the message.
+
+To change them, run this and paste the output into `CONTACT`:
+
+```sh
+node -e 'const k="wa-letters",d=JSON.stringify({m:"EMAIL",s:"STREET",c:"POSTCODE TOWN"});let o="";for(let i=0;i<d.length;i++)o+=(d.charCodeAt(i)^k.charCodeAt(i%k.length)).toString(36).padStart(2,"0");console.log(o)'
+```
 
 ## Files
 
@@ -47,6 +61,8 @@ It needs an internet connection for the Google Fonts and for the QR code library
 | `js/glyphs.js` | Stroke paths for every letter and number, in drawing order, plus the German bonus letters |
 | `js/rewards.js` | Unlockables: stickers, items, what unlocks them, buddy dress-up art, sticker scene pictures |
 | `js/app.js` | Drawing pad, stroke animation, rating, challenges, settings and the progress link |
+| `css/fonts.css`, `fonts/` | Self-hosted fonts (SIL Open Font License) |
+| `js/vendor/qrcode.min.js` | QR code library (MIT) |
 | `manifest.webmanifest`, `icons/` | Home-screen app icon and metadata |
 
 ## How rating works

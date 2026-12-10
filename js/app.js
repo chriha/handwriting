@@ -37,17 +37,18 @@ const sfx={
  win(n){if(S.sound!=='on')return;[523,659,784,1047,1319].slice(0,n+2).forEach((f,i)=>tone(f,i*.11,.35));if(n===3)[1568,2093].forEach((f,i)=>tone(f,.6+i*.09,.4,'sine',.1))},
  fanfare(){if(S.sound!=='on')return;[523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,.3,'square',.07))},
  soft(){if(S.sound==='on'){tone(392,0,.25);tone(330,.18,.35)}}};
-/* a voice for the current language: only voices of that language are used, so speech never drifts to English */
+/* a voice for the current language: only voices of that language are used, so speech never drifts to English.
+   Only voices installed on the device (localService): online voices would send the text, such as the child's name, to a speech service. */
 const vTag=v=>v.lang.replace('_','-');
 function voiceFor(tag){const base=tag.slice(0,2).toLowerCase(),
-  m=speechSynthesis.getVoices().filter(v=>vTag(v).toLowerCase().split('-')[0]===base),ex=m.filter(v=>vTag(v)===tag),pool=ex.length?ex:m;
- return pool.find(v=>v.localService&&v.default)||pool.find(v=>v.localService)||pool.find(v=>v.default)||pool[0]||null}
+  m=speechSynthesis.getVoices().filter(v=>v.localService&&vTag(v).toLowerCase().split('-')[0]===base),ex=m.filter(v=>vTag(v)===tag),pool=ex.length?ex:m;
+ return pool.find(v=>v.default)||pool[0]||null}
 if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>speechSynthesis.getVoices())}
 /* speaking straight after cancel() can make some browsers ignore the chosen voice, so a cut-off line waits a moment */
 let sayT=0;
 function say(text){if(S.voice!=='on'||!window.speechSynthesis||!text)return;clearTimeout(sayT);
  try{const busy=speechSynthesis.speaking||speechSynthesis.pending,tag=t('voice');speechSynthesis.cancel();
-  const go=()=>{try{const u=new SpeechSynthesisUtterance(text),v=voiceFor(tag);u.lang=tag;if(v)u.voice=v;u.rate=.9;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}};
+  const go=()=>{try{const v=voiceFor(tag);if(!v)return;/* no voice on the device: stay quiet */const u=new SpeechSynthesisUtterance(text);u.lang=tag;u.voice=v;u.rate=.9;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}};
   if(busy)sayT=setTimeout(go,80);else go()}catch(e){}}
 const sayChar=c=>say(c in G.digits?t('sayNumber',c):c==='ß'?t('sayEszett'):c!==c.toUpperCase()?t('saySmall',c):t('sayBig',c));
 
@@ -610,7 +611,7 @@ function refreshProgress(){
  const url=linkFor();$('#link').value=url;$('#progSum').textContent=summary(stars,medals);
  const q=$('#qr');
  if(window.qrcode){try{const g=qrcode(0,'M');g.addData(url);g.make();q.innerHTML=g.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){q.textContent=t('qrNone')}}
- else q.textContent=t('qrNet');
+ else q.textContent=t('qrNone');
 }
 
 /* ---------- sheets and settings ---------- */
@@ -662,13 +663,30 @@ function apply(){applyLang();root.dataset.labels=S.labels;const v=document.body.
  const m=$('meta[name=theme-color]');m&&m.setAttribute('content',v==='grown-ups'?'#11111b':{girl:'#d9468a',boy:'#1769d1'}[root.dataset.kid]||'#1f3a93');
  $$('.mode a').forEach(a=>a.setAttribute('aria-current',a.dataset.m===v?'page':'false'));
  if(kidsReady)requestAnimationFrame(()=>kp.redraw());if(bk)requestAnimationFrame(()=>bp.redraw())}
+/* ---------- contact details ----------
+ Email and postal address are not in the HTML or anywhere in plain text, so
+ bots that read the page source or the repository find nothing. They are
+ decoded and filled in only when the legal pages are actually shown. The
+ feedback button builds its mailto link only when tapped.
+ To change them: see README, "Contact details". */
+const CONTACT='0c1v1s262n2e0n0a0s070m022h18060s060c0q0i2h052026212e071z20291o0j630a0h0h0o00002b100l2n0d560h2c28282n2d020f2e1z1u1x291x222f121t0d0m0s3s0h060m0p1v28';
+let contact=null;
+function getContact(){if(!contact){const k='wa-letters';let r='';for(let i=0;i<CONTACT.length;i+=2)r+=String.fromCharCode(parseInt(CONTACT.slice(i,i+2),36)^k.charCodeAt(i/2%k.length));contact=JSON.parse(r)}return contact}
+function fillContact(){const c=getContact();
+ $$('[data-c]').forEach(e=>{if(e.dataset.c==='m'){if(!e.href){e.href='mailto:'+c.m;e.textContent=c.m}}else e.textContent=c[e.dataset.c]})}
+$('#fbBtn').onclick=()=>{const v=(($('script[src*="js/app.js"]')||{}).src||'').match(/v=(\d+)/);
+ const body=['','','','—',t('fbInfo'),t('fbVersion')+': '+(v?v[1]:'?'),t('fbLang')+': '+S.lang,t('fbScreen')+': '+screen.width+'×'+screen.height,t('fbBrowser')+': '+navigator.userAgent].join('\n');
+ location.href='mailto:'+getContact().m+'?subject='+encodeURIComponent(t('fbSubject'))+'&body='+encodeURIComponent(body)};
+const LEGAL={imprint:'imprint',impressum:'imprint',privacy:'privacy',datenschutz:'privacy'};
 function show(){
  let h=location.hash.slice(1);
  if(h.startsWith('p-')){pending=decode(h);try{history.replaceState(null,'',location.href.split('#')[0]+'#home')}catch(e){}h='home';
   if(pending){$('#impSum').textContent=summary(pending.stars,pending.medals);setTimeout(()=>openSheet('#importSheet'))}}
  const kidsView=h==='kids'||h==='challenges'||h==='treasure';
- const v=kidsView?(S.kid?h:'kidpick'):h==='grown-ups'?'grown-ups':'home';
- document.body.dataset.view=v;if(v==='kidpick')syncOpts();
+ const lg=LEGAL[h];/* #imprint or #privacy (German aliases too) */
+ const v=kidsView?(S.kid?h:'kidpick'):h==='grown-ups'?'grown-ups':lg?'legal':'home';
+ document.body.dataset.view=v;if(v==='kidpick'||lg)syncOpts();
+ if(lg){fillContact();$$('.lgsec').forEach(x=>x.hidden=x.id!=='lg-'+lg);$$('.lgtabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.lg===lg?'page':'false'))}
  $$('main.view').forEach(m=>m.hidden=m.id!=='v-'+v);
  apply();
  if(v==='kids'&&!kidsReady){kidsReady=true;renderKeys();choose(cur,false)}
