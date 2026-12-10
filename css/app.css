@@ -57,6 +57,13 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .adultcard svg{background:#dfe6f7}
 .choice b{font:600 32px/1.1 Fredoka,sans-serif;margin-top:8px}
 .choice span{color:var(--soft)}
+.intro{max-width:680px;margin:-12px auto 28px;text-align:center;color:var(--soft);font-size:18px;text-wrap:pretty}
+.support{max-width:620px;margin:48px auto 0;padding-top:22px;border-top:1px solid var(--line);text-align:center;color:var(--soft);font-size:15px}
+.support p{margin:0 0 14px;text-wrap:pretty}
+.support.inset{margin-top:18px;padding-top:16px;font-size:14px}
+.kofi{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:#72a4f2;color:#fff;font:600 17px Fredoka,sans-serif;text-decoration:none;box-shadow:0 10px 24px -14px rgba(31,58,147,.7);transition:transform .2s}
+.kofi:hover,.kofi:focus-visible{transform:translateY(-2px)}.kofi:active{transform:scale(.97)}
+.kofi .ic{width:22px;height:22px}
 
 .faces{margin-top:clamp(24px,6vh,60px);display:flex;flex-wrap:wrap;gap:clamp(18px,4vw,48px);justify-content:center}
 .face{width:min(300px,42vw);aspect-ratio:1;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 30px Fredoka,sans-serif;box-shadow:0 20px 40px -20px rgba(0,0,0,.4);animation:bob 3s ease-in-out infinite}

@@ -39,6 +39,7 @@
  <defs><linearGradient id="rbw" x1="0" x2="1"><stop offset="0" stop-color="#ff5a4e"/><stop offset=".25" stop-color="#ffb020"/><stop offset=".5" stop-color="#19b36b"/><stop offset=".75" stop-color="#1769d1"/><stop offset="1" stop-color="#a35de0"/></linearGradient></defs>
  <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-1.5-3-6-4-6-1.5S9.5 7 12 7zM12 7c1.5-3 6-4 6-1.5S14.5 7 12 7z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></symbol>
  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+ <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.5a2.75 2.75 0 0 1 0 5.5H16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M8 3.5c-1 1.2 1 2 0 3.5M12 3.5c-1 1.2 1 2 0 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
  <symbol id="f-girl" viewBox="0 0 120 120"><circle cx="22" cy="58" r="15" fill="#6b3a2a"/><circle cx="98" cy="58" r="15" fill="#6b3a2a"/><circle cx="60" cy="62" r="38" fill="#ffd9b8"/><path d="M22 58c0-26 17-38 38-38s38 12 38 38c-8-12-22-20-38-20S30 46 22 58z" fill="#6b3a2a"/><path d="M80 24l14-10 4 16zM80 24l-4 17 17-5z" fill="#ff5fa2"/><circle cx="82" cy="27" r="4" fill="#ff86b9"/><circle cx="46" cy="64" r="5" fill="#2b1d1a"/><circle cx="74" cy="64" r="5" fill="#2b1d1a"/><circle cx="47.5" cy="62.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="62.5" r="1.6" fill="#fff"/><circle cx="38" cy="76" r="6" fill="#ffadc8"/><circle cx="82" cy="76" r="6" fill="#ffadc8"/><path d="M50 80q10 9 20 0" fill="none" stroke="#2b1d1a" stroke-width="3.5" stroke-linecap="round"/></symbol>
  <symbol id="f-boy" viewBox="0 0 120 120"><circle cx="60" cy="64" r="38" fill="#ffd9b8"/><path d="M22 58c0-24 16-38 38-38s38 14 38 38l-8-6-6 8-8-10-8 9-8-10-8 10-8-9-8 9-6-8z" fill="#3b2a20"/><circle cx="21" cy="66" r="7" fill="#ffcaa3"/><circle cx="99" cy="66" r="7" fill="#ffcaa3"/><circle cx="46" cy="66" r="5" fill="#2b1d1a"/><circle cx="74" cy="66" r="5" fill="#2b1d1a"/><circle cx="47.5" cy="64.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="64.5" r="1.6" fill="#fff"/><circle cx="38" cy="78" r="5.5" fill="#ffb59a"/><circle cx="82" cy="78" r="5.5" fill="#ffb59a"/><path d="M48 82q12 11 24 0" fill="none" stroke="#2b1d1a" stroke-width="3.5" stroke-linecap="round"/></symbol>
 </svg>
@@ -55,6 +56,7 @@
 
 <main class="view home" id="v-home">
  <h1 data-t="who">Who is writing today?</h1>
+ <p class="intro" data-t="intro">Write Along helps kids learn to write letters and numbers: watch how each one is written, trace it with a finger or an Apple Pencil, and collect stars, medals and treasures along the way. Grown-ups can practise neat, steady handwriting on lined paper.</p>
  <div class="choices">
   <a class="choice kidcard" href="#kids">
    <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="16" y="18" width="208" height="118" rx="18" fill="#fff"/><path d="M16 48h208M16 106h208" stroke="#9bb0e6" stroke-width="2"/><path d="M16 77h208" stroke="#9bb0e6" stroke-width="2" stroke-dasharray="6 6"/><path d="M16 106h208" stroke="#e5484d" stroke-width="3"/><path d="M40 106 62 48l22 58M48 86h28" fill="none" stroke="#ff5fa2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 66q12-16 26 0v40M130 82q-26-6-26 12 0 14 26 6" fill="none" stroke="#1769d1" stroke-width="9" stroke-linecap="round"/><path d="M152 60l14-12v58" fill="none" stroke="#19b36b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="m198 20 6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="#ffc93c"/></svg>
@@ -65,6 +67,10 @@
    <b data-t="adults">Grown-ups</b><span data-t="adultsSub">Practise neat, steady handwriting</span>
   </a>
  </div>
+ <footer class="support">
+  <p data-t="freeNote">Write Along is and always will be completely free, with every feature included. If you'd like to support the work, you can buy me a coffee.</p>
+  <a class="kofi" href="https://ko-fi.com/Y3N82C6Z8C" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-cup"/></svg><span data-t="coffee">Buy me a coffee</span></a>
+ </footer>
 </main>
 
 <main class="view kidpick" id="v-kidpick" hidden>
@@ -195,6 +201,10 @@
    <div id="resetAsk" hidden><p data-t="resetAsk">Delete all stars on this device? This can't be undone.</p><div class="row"><button class="btn danger" id="resetYes" data-t="resetYes">Yes, reset</button><button class="btn" id="resetNo" data-t="resetNo">Keep my stars</button></div></div>
   </div>
   <p class="sum small" data-t="savedHere">Settings and stars are saved in this browser only.</p>
+  <div class="support inset">
+   <p data-t="freeNote">Write Along is and always will be completely free, with every feature included. If you'd like to support the work, you can buy me a coffee.</p>
+   <a class="kofi" href="https://ko-fi.com/Y3N82C6Z8C" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-cup"/></svg><span data-t="coffee">Buy me a coffee</span></a>
+  </div>
  </div>
 </div>
 

@@ -33,6 +33,8 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>. On an iPad, use *Add to Home Screen* to run it fullscreen like an app.
 
+It's free, with every feature included. The landing page and the bottom of Settings link to [Ko-fi](https://ko-fi.com/Y3N82C6Z8C) for anyone who wants to support the work.
+
 It needs an internet connection for the Google Fonts and for the QR code library (loaded from cdnjs). Everything else works offline.
 
 ## Files
