@@ -186,6 +186,9 @@ canvas{touch-action:none;color:var(--pen)}
 .mode a{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;min-height:44px;min-width:52px;justify-content:center;padding:0 14px;border-radius:999px;font:500 17px Fredoka,sans-serif}
 .mode a[aria-current=page]{background:#fff;color:var(--band)}
 [data-labels=icons] .mode .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:720px){.top{flex-wrap:wrap;row-gap:8px;gap:8px}.top .ib{width:44px;height:44px}.mode{order:9;flex:1 0 100%;gap:2px}.mode a{flex:1 1 auto;gap:5px;padding:0 6px;font-size:15px;white-space:nowrap}.mode .ic{width:20px;height:20px}}
+@media(max-width:420px){#fsBtn{display:none}}
+@media(max-width:380px){.brand{font-size:20px}:root:not([data-labels=icons]) .mode a:not([aria-current=page]) .ic{display:none}}
 .opt small{display:block;font-size:12px;opacity:.75}
 .opt button{flex-direction:column;gap:0}.opt button .fc{margin-bottom:2px}
 .opt[data-set=kid] button{flex-direction:row;gap:8px}
@@ -274,6 +277,7 @@ button.tile:active{transform:scale(.94)}
 .card.locked .pv,.card.locked .lbl{opacity:.35;filter:grayscale(1)}
 .lv button{position:relative}.lv button.locked{opacity:.45}
 .lv button.locked::after{content:"🔒";position:absolute;top:-6px;right:-4px;font-size:14px}
+@media(max-width:600px){.lv{flex:1 0 100%}.lv button{flex:1 1 0;flex-direction:column;justify-content:center;gap:2px;padding:6px 4px;line-height:1.1;text-align:center}.lv .ic{width:24px;height:24px}.lv button.locked::after{top:2px;right:4px}}
 .unl{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:14px 0 18px}
 .unl .tile{width:140px;animation:medal .9s cubic-bezier(.3,1.6,.5,1) both}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:45;background:var(--band);color:#fff;padding:12px 20px;border-radius:16px;font:500 18px Fredoka,sans-serif;max-width:min(90vw,520px);text-align:center;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
