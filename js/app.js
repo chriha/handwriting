@@ -159,7 +159,7 @@ function practised(){const k=dayKey();if(days.includes(k))return;days.push(k);da
 /* ---------- drawing pad, shared by every view; points kept in the view's own units so ink survives resizes ---------- */
 let penSeen=false;
 function pad(cv,box,lw,onStart,onEnd,inkFx,trails){
- const ctx=cv.getContext('2d');let strokes=[],cur=null;
+ const ctx=cv.getContext('2d');let strokes=[],cur=null,curId=null;
  const fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);redraw()};
  const seg=(a,b,i=0)=>{const f=inkFx&&inkFx();if(f==='rainbow')ctx.strokeStyle=`hsl(${(i*5)%360} 85% 55%)`;
   ctx.lineWidth=lw*(.55+b[2]*.9);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
@@ -170,13 +170,15 @@ function pad(cv,box,lw,onStart,onEnd,inkFx,trails){
   for(const s of strokes){if(s.length===1)seg(s[0],s[0]);for(let i=1;i<s.length;i++)seg(s[i-1],s[i],i)}}
  const pt=e=>{const r=cv.getBoundingClientRect(),b=box();return[b.x+(e.clientX-r.left)/r.width*b.w,b.y+(e.clientY-r.top)/r.height*b.h,e.pointerType==='pen'?(e.pressure||.5):.5]};
  cv.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='pen'&&!penSeen){penSeen=true;$('#penNote').dataset.t='penFound';$('#penNote').textContent=t('penFound')}
+  /* first Apple Pencil touch: from now on fingers are ignored, and a resting palm's marks made before are dropped */
+  if(e.pointerType==='pen'&&!penSeen){penSeen=true;$('#penNote').dataset.t='penFound';$('#penNote').textContent=t('penFound');cur=null;strokes=strokes.filter(s=>!s.touch);redraw()}
   if(penSeen&&e.pointerType==='touch')return;
-  e.preventDefault();cv.setPointerCapture(e.pointerId);onStart&&onStart();style();cur=[pt(e)];strokes.push(cur);seg(cur[0],cur[0]);trails&&trail(e,true)});
- cv.addEventListener('pointermove',e=>{if(!cur||(penSeen&&e.pointerType==='touch'))return;e.preventDefault();
+  e.preventDefault();cv.setPointerCapture(e.pointerId);onStart&&onStart();style();cur=[pt(e)];cur.touch=e.pointerType==='touch';curId=e.pointerId;strokes.push(cur);seg(cur[0],cur[0]);trails&&trail(e,true)});
+ cv.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==curId)return;e.preventDefault();
   const ce=e.getCoalescedEvents&&e.getCoalescedEvents();for(const c of(ce&&ce.length?ce:[e])){const p=pt(c),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<.2)continue;cur.push(p);seg(l,p,cur.length-1)}
   trails&&trail(e)});
- const end=()=>{if(!cur)return;cur=null;onEnd&&onEnd()};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ /* only the pointer drawing the stroke ends it: a palm or finger lifting off must not cut a pencil stroke in two */
+ const end=e=>{if(!cur||e.pointerId!==curId)return;cur=null;onEnd&&onEnd()};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
  const ro=new ResizeObserver(fit);ro.observe(cv);
  return{get strokes(){return strokes},set strokes(v){strokes=v;redraw()},clear(){strokes=[];redraw()},undo(){strokes.pop();redraw()},redraw,fit};
@@ -221,7 +223,10 @@ function grade(us,g,align){
  const outIdx=[];f.forEach((p,i)=>{if(!near(p,g.pts))outIdx.push(i)});const acc=1-outIdx.length/f.length;
  let ok=0;g.starts.forEach((st,i)=>{if(U[i]&&Math.hypot(U[i][0][0]-st[0],U[i][0][1]-st[1])<tol*2)ok++});
  const ord=ok/g.starts.length,countOk=U.length===g.starts.length;
- let ink=0;U.forEach(s=>{for(let i=1;i<s.length;i++)ink+=Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1])});const ratio=ink/Math.max(g.len,1);
+ /* ink length is measured in steps of at least 2 units: a slow Apple Pencil sends hundreds of points with tiny
+    sideways wobble, and adding up every wobble made a neat letter look like a scribble (capped at 1 star).
+    Real scribbling goes back and forth much further than 2 units, so it still counts. */
+ let ink=0;U.forEach(s=>{let l=s[0];for(let i=1;i<s.length;i++){const d=Math.hypot(s[i][0]-l[0],s[i][1]-l[1]);if(d>=2||i===s.length-1){ink+=d;l=s[i]}}});const ratio=ink/Math.max(g.len,1);
  const pass=t=>cov>=t[0]&&acc>=t[1];
  let n=pass(R.three)&&(!R.order||(ord===1&&countOk))&&ratio<R.ink?3:pass(R.two)&&ratio<R.ink+.3?2:pass(R.one)?1:0;
  const orig=us.flat();
