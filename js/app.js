@@ -35,13 +35,18 @@ const sfx={
  win(n){if(S.sound!=='on')return;[523,659,784,1047,1319].slice(0,n+2).forEach((f,i)=>tone(f,i*.11,.35));if(n===3)[1568,2093].forEach((f,i)=>tone(f,.6+i*.09,.4,'sine',.1))},
  fanfare(){if(S.sound!=='on')return;[523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,.3,'square',.07))},
  soft(){if(S.sound==='on'){tone(392,0,.25);tone(330,.18,.35)}}};
-/* a voice for the current language: the device's default one for it if there is one, else any that matches */
-function voiceFor(tag){const vs=speechSynthesis.getVoices(),base=tag.slice(0,2),
-  m=vs.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(base));
- return m.find(v=>v.lang.replace('_','-')===tag&&v.default)||m.find(v=>v.lang.replace('_','-')===tag)||m.find(v=>v.default)||m[0]||null}
+/* a voice for the current language: only voices of that language are used, so speech never drifts to English */
+const vTag=v=>v.lang.replace('_','-');
+function voiceFor(tag){const base=tag.slice(0,2).toLowerCase(),
+  m=speechSynthesis.getVoices().filter(v=>vTag(v).toLowerCase().split('-')[0]===base),ex=m.filter(v=>vTag(v)===tag),pool=ex.length?ex:m;
+ return pool.find(v=>v.localService&&v.default)||pool.find(v=>v.localService)||pool.find(v=>v.default)||pool[0]||null}
 if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>speechSynthesis.getVoices())}
-function say(text){if(S.voice!=='on'||!window.speechSynthesis||!text)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text),tag=t('voice'),v=voiceFor(tag);
- u.lang=v?v.lang.replace('_','-'):tag;if(v)u.voice=v;u.rate=.9;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+/* speaking straight after cancel() can make some browsers ignore the chosen voice, so a cut-off line waits a moment */
+let sayT=0;
+function say(text){if(S.voice!=='on'||!window.speechSynthesis||!text)return;clearTimeout(sayT);
+ try{const busy=speechSynthesis.speaking||speechSynthesis.pending,tag=t('voice');speechSynthesis.cancel();
+  const go=()=>{try{const u=new SpeechSynthesisUtterance(text),v=voiceFor(tag);u.lang=tag;if(v)u.voice=v;u.rate=.9;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}};
+  if(busy)sayT=setTimeout(go,80);else go()}catch(e){}}
 const sayChar=c=>say(c in G.digits?t('sayNumber',c):c in G.lower?t('saySmall',c):t('sayBig',c));
 
 /* ---------- confetti ---------- */
@@ -197,12 +202,12 @@ const stopAnim=()=>{cancelAnimationFrame(raf);raf=0;anim.innerHTML=''};
 const clearStars=()=>$$('#stars svg').forEach(s=>s.classList.remove('on'));
 /* feedback text is kept as a function so it can be shown again in another language */
 let fbFn=()=>'';const say0=f=>{fbFn=f;fbText.textContent=f()};
-/* after a check with at least 1 star: go on to the next one in the current set (Clear writes it again) */
+/* after a check with at least 1 star: Next appears beside the star button and goes on in the current set (Clear writes it again) */
 const nextOf=c=>{const ks=Object.keys(SETS[set]),i=ks.indexOf(c);return ks[(i+1)%ks.length]};
-const after=$('#after');
+const after=$('#nextChar');
 function showAfter(n){if(n<1)return hideAfter();const nx=nextOf(cur);$('#nextC').textContent=nx;$('#nextChar').setAttribute('aria-label',t('nextAria',nx));
- after.hidden=false;$('#nextChar').classList.toggle('nudge',n===3)}
-function hideAfter(){after.hidden=true;$$('#after .btn').forEach(b=>b.classList.remove('nudge'))}
+ after.hidden=false;after.classList.toggle('nudge',n===3)}
+function hideAfter(){after.hidden=true;after.classList.remove('nudge')}
 /* auto-check: once the child pauses after drawing enough of the letter, check it without pressing the star */
 let autoT=0;const cancelAuto=()=>{clearTimeout(autoT);autoT=0;$$('.btn.check').forEach(b=>b.classList.remove('soon'))};
 const armAuto=(btn,ms,ready,run)=>{cancelAuto();if(S.auto!=='on'||!ready())return;btn.classList.add('soon');autoT=setTimeout(()=>{cancelAuto();run()},ms)};

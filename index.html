@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=Playwrite+US+Trad&family=Playwrite+DE+Grund&family=Playwrite+GB+S&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=3">
+<link rel="stylesheet" href="css/app.css?v=4">
 </head>
 <body data-view="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -91,9 +91,10 @@
    <button class="btn" id="undo" aria-label="Undo" data-ta="undo"><svg class="ic"><use href="#i-undo"/></svg><span class="lbl" data-t="undo">Undo</span></button>
    <button class="btn" id="clear" aria-label="Clear" data-ta="clear"><svg class="ic"><use href="#i-erase"/></svg><span class="lbl" data-t="clear">Clear</span></button>
    <button class="btn check" id="check" aria-label="Check" data-ta="check"><svg class="ic"><use href="#i-star"/></svg><span class="lbl" data-t="check">Check</span></button>
+   <button class="btn main after" id="nextChar" aria-label="Next" hidden><span class="lbl" data-t="next">Next</span><b class="nc" id="nextC" aria-hidden="true"></b><svg class="ic"><use href="#i-next"/></svg></button>
   </div>
   <div class="fb">
-   <div class="starRow"><span></span><div class="stars" id="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div><div class="after" id="after" hidden><button class="btn main" id="nextChar" aria-label="Next"><span class="lbl" data-t="next">Next</span><b class="nc" id="nextC" aria-hidden="true"></b><svg class="ic"><use href="#i-next"/></svg></button></div></div>
+   <div class="starRow"><span></span><div class="stars" id="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div><span></span></div>
    <p id="fbText" class="lbl" aria-live="polite"></p>
   </div>
  </section>
@@ -227,6 +228,6 @@
 <script src="js/i18n.js?v=3" defer></script>
 <script src="js/rewards.js?v=2" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
-<script src="js/app.js?v=3" defer></script>
+<script src="js/app.js?v=4" defer></script>
 </body>
 </html>
