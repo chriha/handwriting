@@ -1,6 +1,6 @@
 /* Interface text. English is the primary language and the fallback for any missing key.
    Values are strings, arrays, or functions taking the parts to fill in.
-   Words used in challenges and stickers avoid ä, ö, ü and ß: the glyphs only cover a–z, A–Z and 0–9. */
+   Challenge words with ä, ö, ü or ß go in shortB/longB: they are only used once the German bonus letters are unlocked. */
 window.I18N = {
  en: {
   name: 'English', flag: '🇬🇧', voice: 'en-US',
@@ -49,7 +49,15 @@ window.I18N = {
   writeLines: 'Write on the lines first, then press the star.', pageStars: (msg, g, m) => `${msg} ${g} of ${m} stars on this page.`, pageOf: (p, n) => `Page ${p} of ${n}`,
   stickers: 'Stickers', xOfY: (a, b) => `${a} of ${b}`, notWon: c => `${c}, not won yet`, isFor: (c, w) => `${c} is for ${w}`, isOpen: n => `${n} is open!`,
   sumStars: (tot, max, done, all) => `${tot} of ${max} stars, ${done} of ${all} characters with all 3 stars.`, noStars: 'No stars yet.',
-  sumMedals: n => ` ${n} challenge medal${n > 1 ? 's' : ''}.`, qrNone: 'QR code unavailable', qrNet: 'QR code needs an internet connection'
+  sumMedals: n => ` ${n} challenge medal${n > 1 ? 's' : ''}.`, qrNone: 'QR code unavailable', qrNet: 'QR code needs an internet connection',
+  sayEszett: 'sharp S', bonusSet: 'Ä Ö Ü ß letters',
+  days: 'Practice days', week: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+  streakNow: n => n === 1 ? '1 day in a row' : `${n} days in a row`, streakBest: n => `Best: ${n === 1 ? '1 day' : n + ' days'}`,
+  streakNone: 'Practise today to plant a seed!', streakKeep: 'Practise today to help your plant grow!', streakDone: 'You practised today. See you tomorrow!',
+  streakStart: '🌱 You planted a seed! Practise again tomorrow to help it grow.', streakUp: n => `🔥 ${n} days in a row! Your plant is growing.`,
+  sceneHelp: 'Drag stickers onto the picture, or tap one. Tap a sticker in the picture to change its size; drag it off to take it away.',
+  noStickers: 'Get 3 stars on a letter to win stickers for your picture.', done: 'Done', print: 'Print',
+  certTitle: 'Certificate', certLine: n => `${n} can write their own name!`, certSub: 'Every letter with 3 stars', needName: 'Write your name in Settings first.'
  },
  de: {
   name: 'Deutsch', flag: '🇩🇪', voice: 'de-DE',
@@ -99,8 +107,18 @@ window.I18N = {
   stickers: 'Sticker', xOfY: (a, b) => `${a} von ${b}`, notWon: c => `${c}, noch nicht gewonnen`, isFor: (c, w) => `${c} wie ${w}`, isOpen: n => `${n} ist frei!`,
   sumStars: (tot, max, done, all) => `${tot} von ${max} Sternen, ${done} von ${all} Zeichen mit allen 3 Sternen.`, noStars: 'Noch keine Sterne.',
   sumMedals: n => ` ${n} ${n > 1 ? 'Medaillen' : 'Medaille'}.`, qrNone: 'QR-Code nicht verfügbar', qrNet: 'Der QR-Code braucht eine Internetverbindung',
+  sayEszett: 'scharfes S', bonusSet: 'Buchstaben Ä Ö Ü ß',
+  shortB: [['🐻','Bär'],['🧀','Käse'],['🚪','Tür'],['🦁','Löwe'],['🐦','Möwe']],
+  longB: [['🔑','Schlüssel'],['📚','Bücher'],['⚽','Fußball'],['🐿️','Eichhörnchen'],['🥨','Brötchen']],
+  days: 'Übungstage', week: ['M', 'D', 'M', 'D', 'F', 'S', 'S'],
+  streakNow: n => n === 1 ? '1 Tag am Stück' : `${n} Tage am Stück`, streakBest: n => `Rekord: ${n === 1 ? '1 Tag' : n + ' Tage'}`,
+  streakNone: 'Üb heute und pflanze einen Samen!', streakKeep: 'Üb heute, damit deine Pflanze wächst!', streakDone: 'Du hast heute geübt. Bis morgen!',
+  streakStart: '🌱 Du hast einen Samen gepflanzt! Üb morgen wieder, dann wächst er.', streakUp: n => `🔥 ${n} Tage am Stück! Deine Pflanze wächst.`,
+  sceneHelp: 'Zieh Sticker auf das Bild oder tippe sie an. Tipp einen Sticker im Bild an, um seine Größe zu ändern; zieh ihn heraus, um ihn wegzunehmen.',
+  noStickers: 'Hol 3 Sterne bei einem Buchstaben, dann bekommst du Sticker für dein Bild.', done: 'Fertig', print: 'Drucken',
+  certTitle: 'Urkunde', certLine: n => `${n} kann den eigenen Namen schreiben!`, certSub: 'Jeder Buchstabe mit 3 Sternen', needName: 'Schreib zuerst deinen Namen in die Einstellungen.',
   /* treasures: section titles, [name, how to unlock] per item, and a sticker word for each character */
-  kinds: {pen: 'Stifte', buddy: 'Freunde', dress: 'Verkleiden', scene: 'Hintergründe', fx: 'Konfetti', ch: 'Aufgaben'},
+  kinds: {make: 'Basteln', pen: 'Stifte', trail: 'Stiftspuren', paper: 'Papier', buddy: 'Freunde', dress: 'Verkleiden', scene: 'Hintergründe', fx: 'Konfetti', ch: 'Aufgaben'},
   items: {
    'pen-': ['Mein Stift'], 'pen-red': ['Roter Stift', 'Sammle 10 Sterne'], 'pen-green': ['Grüner Stift', 'Sammle 25 Sterne'],
    'pen-purple': ['Lila Stift', 'Sammle 50 Sterne'], 'pen-rainbow': ['Regenbogenstift', 'Sammle 100 Sterne'], 'pen-glitter': ['Glitzerstift', 'Sammle 150 Sterne'],
@@ -110,7 +128,13 @@ window.I18N = {
    'dress-bow': ['Fliege', 'Hol einen Stern bei jeder Zahl'], 'dress-crown': ['Krone', 'Hol 3 Sterne bei allen Buchstaben und Zahlen'],
    'scene-': ['Mein Hintergrund'], 'scene-sea': ['Unter Wasser', 'Gewinne eine Medaille'], 'scene-jungle': ['Dschungel', 'Gewinne eine Silbermedaille'], 'scene-space': ['Weltall', 'Gewinne eine Goldmedaille'],
    'fx-': ['Party'], 'fx-fireworks': ['Feuerwerk', 'Hol 3 Sterne bei 5 Zeichen'], 'fx-bubbles': ['Seifenblasen', 'Hol 3 Sterne bei 15 Zeichen'], 'fx-snow': ['Schnee', 'Hol 3 Sterne bei 30 Zeichen'],
-   'ch-long': ['Lange Wörter', 'Gewinne eine Medaille bei „Kurze Wörter“'], 'ch-free': ['Ganz allein', 'Gewinne 2 Medaillen']
+   'ch-long': ['Lange Wörter', 'Gewinne eine Medaille bei „Kurze Wörter“'], 'ch-free': ['Ganz allein', 'Gewinne 2 Medaillen'],
+   'ch-bonus': ['Ä Ö Ü ß', 'Hol einen Stern bei jedem Buchstaben, A bis Z und a bis z'],
+   'trail-': ['Keine Spur'], 'trail-sparkle': ['Funkeln', 'Sammle 20 Sterne'], 'trail-hearts': ['Herzchen', 'Hol 3 Sterne bei 20 Zeichen'], 'trail-feet': ['Fußspuren', 'Gewinne 5 Medaillen'],
+   'paper-': ['Weißes Papier'], 'paper-squared': ['Rechenpapier', 'Hol 3 Sterne bei 10 Zeichen'], 'paper-beach': ['Sandstrand', 'Gewinne 3 Medaillen'],
+   'paper-chalk': ['Tafel', 'Sammle 75 Sterne'], 'paper-night': ['Sternennacht', 'Gewinne 2 Goldmedaillen'],
+   'make-farm': ['Bauernhof', 'Gewinne deinen ersten Sticker'], 'make-sea': ['Am Meer', 'Gewinne 10 Sticker'], 'make-space': ['Weltall', 'Gewinne 25 Sticker'],
+   'make-name': ['Meine Namensurkunde', 'Hol 3 Sterne bei jedem Buchstaben deines Namens']
   },
   stickerSet: {
    A:['🐒','Affe'],B:['🐻','Bär'],C:['🦎','Chamäleon'],D:['🦕','Dino'],E:['🐘','Elefant'],F:['🐸','Frosch'],G:['🦒','Giraffe'],H:['🐰','Hase'],I:['🦔','Igel'],
@@ -119,7 +143,8 @@ window.I18N = {
    a:['🍍','Ananas'],b:['🍌','Banane'],c:['🍛','Curry'],d:['🍩','Donut'],e:['🍓','Erdbeere'],f:['🐟','Fisch'],g:['🥒','Gurke'],h:['🍯','Honig'],i:['🫚','Ingwer'],
    j:['🪀','Jo-Jo'],k:['🍒','Kirsche'],l:['🍭','Lolli'],m:['🥕','Möhre'],n:['🍜','Nudeln'],o:['🫒','Olive'],p:['🍕','Pizza'],q:['🦆','Quak'],r:['🌈','Regenbogen'],
    s:['☀️','Sonne'],t:['🍅','Tomate'],u:['⌚','Uhr'],v:['🎻','Violine'],w:['🍉','Wassermelone'],x:['🚕','Taxi'],y:['⛵','Yacht'],z:['🍋','Zitrone'],
-   0:['🪐','Planet'],1:['🚀','Rakete'],2:['🚂','Zug'],3:['🚁','Hubschrauber'],4:['🚲','Fahrrad'],5:['⛵','Boot'],6:['🚒','Feuerwehrauto'],7:['🛸','Ufo'],8:['🐙','Krake'],9:['🎈','Luftballon']
+   0:['🪐','Planet'],1:['🚀','Rakete'],2:['🚂','Zug'],3:['🚁','Hubschrauber'],4:['🚲','Fahrrad'],5:['⛵','Boot'],6:['🚒','Feuerwehrauto'],7:['🛸','Ufo'],8:['🐙','Krake'],9:['🎈','Luftballon'],
+   'Ä':['🍏','Äpfel'],'Ö':['🛢️','Öl'],'Ü':['🎁','Überraschung'],'ä':['🐻','Bär'],'ö':['🦁','Löwe'],'ü':['🔑','Schlüssel'],'ß':['⚽','Fußball']
   }
  }
 };

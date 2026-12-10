@@ -16,3 +16,11 @@ lower:(()=>{
  t:['M48 22 L48 82 C48 88 54 92 64 88','M34 50 L62 50'],u:['M30 50 L30 74 C30 86 38 90 48 90 C60 90 70 82 70 74','M70 50 L70 90'],v:['M30 50 L50 90 L70 50'],
  w:['M20 50 L34 90 L50 56 L66 90 L80 50'],x:['M32 50 L68 90','M68 50 L32 90'],y:['M30 50 L50 90','M70 50 L40 115'],z:['M32 50 L68 50 L32 90 L68 90']}})()
 };
+/* German bonus letters, unlocked once the alphabet is done. Capitals are drawn a little smaller so the dots fit
+   under the top of the board; the dots come last and lead away from each other so their numbers don't overlap. */
+GLYPHS.bonus=(()=>{
+ const G=GLYPHS,k=.85,small=d=>d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,(m,x,y)=>`${+(x*k+7.5).toFixed(2)} ${+(y*k+13.5).toFixed(2)}`);
+ const big=['M40 8 L41 8','M61 8 L60 8'],sm=['M42 38 L43 38','M59 38 L58 38'];
+ return{'Ä':[...G.upper.A.map(small),...big],'Ö':[...G.upper.O.map(small),...big],'Ü':[...G.upper.U.map(small),...big],
+  'ä':[...G.lower.a,...sm],'ö':[...G.lower.o,...sm],'ü':[...G.lower.u,...sm],
+  'ß':['M30 90 L30 30 C30 16 38 10 49 10 C60 10 67 17 67 27 C67 37 59 44 48 46 C64 46 74 56 74 69 C74 83 64 91 50 90']}})();

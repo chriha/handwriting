@@ -291,3 +291,66 @@ button.tile:active{transform:scale(.94)}
 .flag{font-size:22px;line-height:1}
 .opt[data-set=lang] button{flex-direction:row;gap:8px}
 .langpick{max-width:420px;margin:clamp(24px,5vh,48px) auto 0}
+
+/* ---------- paper styles for the kids' writing areas (unlockable) ---------- */
+[data-paper=squared] :is(.board,.page){--grid:color-mix(in srgb,var(--line) 40%,transparent);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)}
+[data-paper=squared] .board{background-size:5% 5%}[data-paper=squared] .page{background-size:24px 24px}
+[data-paper=chalk] :is(.board,.page){--paper:#2f5240;--ghost:rgba(255,255,255,.13);--line:rgba(255,255,255,.4);--base:#ff9d9d;--pen:#fbf7e9;--key:#5a3b22;color:#fbf7e9;
+ background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.5px);background-size:7px 7px}
+[data-paper=beach] :is(.board,.page){--paper:#fbe8c3;--ghost:#f0d49c;--line:#d7ad6c;--pen:#8a4b17;
+ background-image:radial-gradient(#e9c98c 1px,transparent 1.6px),radial-gradient(#f7dcaa 1.2px,transparent 1.8px);background-size:13px 13px,19px 19px;background-position:0 0,6px 9px}
+[data-paper=night] :is(.board,.page){--paper:#151c45;--ghost:#28336e;--line:#4c5aa0;--pen:#ffe08a;--key:#0d1233;
+ background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(rgba(255,255,255,.6) .8px,transparent 1.3px);background-size:61px 53px,37px 41px;background-position:0 0,17px 23px}
+.tile .pp{border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px var(--ghost);overflow:hidden}
+.pp svg{width:100%;height:100%}.pp .l{stroke:#9bb0e6;stroke-width:1.4}.pp .l.m{stroke-dasharray:3 3}.pp .w{fill:none;stroke:#1f3a93;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.pp[data-pp=squared]{background:linear-gradient(#dfe8fb 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,#dfe8fb 1px,#fff 1px) 0 0/8px 8px}
+.pp[data-pp=chalk]{background:#2f5240}.pp[data-pp=chalk] .l{stroke:rgba(255,255,255,.4)}.pp[data-pp=chalk] .w{stroke:#fbf7e9}
+.pp[data-pp=beach]{background:radial-gradient(#e9c98c 1px,transparent 1.6px) 0 0/9px 9px,#fbe8c3}.pp[data-pp=beach] .l{stroke:#d7ad6c}.pp[data-pp=beach] .w{stroke:#8a4b17}
+.pp[data-pp=night]{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/19px 17px,#151c45}.pp[data-pp=night] .l{stroke:#4c5aa0}.pp[data-pp=night] .w{stroke:#ffe08a}
+
+/* ---------- practice days ---------- */
+.streak{display:flex;justify-content:center;align-items:center;gap:8px;min-height:34px;margin:-4px 0 10px;font:600 20px/1 Fredoka,sans-serif}
+.streak .pl{font-size:28px;line-height:1}
+.streak b{background:var(--key);border-radius:999px;padding:5px 12px;box-shadow:inset 0 -3px 0 var(--ghost)}
+.streak.grow .pl{display:inline-block;animation:grow 1s cubic-bezier(.3,1.8,.5,1)}
+@keyframes grow{0%{transform:scale(.3)}100%{transform:none}}
+.dz{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;background:var(--key);border-radius:var(--r);padding:14px 20px;box-shadow:inset 0 -5px 0 var(--ghost)}
+.dz .plant{font-size:72px;line-height:1}
+.dz .dt{display:grid;gap:2px;flex:1 1 180px;font-size:16px}.dz .dt b{font:600 22px/1.2 Fredoka,sans-serif}.dz .dt small{color:var(--soft);font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,34px);gap:5px;font-style:normal}
+.cal i{font-style:normal;display:grid;place-items:center;height:34px;border-radius:10px;font-size:14px;color:var(--soft)}
+.cal .wd{height:20px;font:600 13px Fredoka,sans-serif}
+.cal .d{background:var(--bg)}.cal .d.on{background:color-mix(in srgb,var(--sun) 35%,var(--key));font-size:18px}
+.cal .d.now{outline:3px solid var(--band);outline-offset:-3px;color:var(--ink);font-weight:700}.cal .d.fut{opacity:.35}
+
+/* ---------- sticker scenes ---------- */
+.panel.wide{width:min(980px,100%)}
+.scn{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;container-type:inline-size;touch-action:none;box-shadow:inset 0 0 0 3px var(--ghost);background:#bfe6ff}
+#scnArt,#scnArt svg,#scnPl{position:absolute;inset:0;width:100%;height:100%}
+.ps{position:absolute;font-size:calc(8cqw * var(--s));line-height:1;transform:translate(-50%,-50%) rotate(var(--r));cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.tray{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;max-height:150px;overflow:auto;padding:6px;background:var(--bg);border-radius:14px}
+.ts{width:50px;height:50px;border:0;border-radius:12px;background:var(--key);font-size:30px;line-height:1;touch-action:none;box-shadow:inset 0 -3px 0 var(--ghost)}
+.tray .sum{margin:6px}
+.dragEl{position:fixed;z-index:60;pointer-events:none;line-height:1;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1.1);filter:drop-shadow(0 6px 6px rgba(0,0,0,.3));font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile .sb{border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--ghost)}.tile .sb svg{width:100%;height:100%}
+#boardSheet .row{justify-content:flex-end}
+
+/* ---------- name card ---------- */
+.panel.cert{width:min(760px,100%);text-align:center}
+#cert{position:relative;border:6px double var(--band);border-radius:20px;padding:22px 20px 16px;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--sun) 22%,transparent),transparent 60%)}
+#cert h2{font:700 clamp(30px,5vw,44px)/1.1 Fredoka,sans-serif;color:var(--band);letter-spacing:.04em;margin:0 0 6px}
+.cbud{position:absolute;top:8px;right:10px;width:84px;height:84px}
+.cname svg{width:100%;max-height:190px}
+.cname .cl{stroke:var(--line);stroke-width:.6}.cname .cl.m{stroke-dasharray:2 2}
+.cname .cn path{fill:none;stroke:var(--band);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.cline{font:600 22px/1.3 Fredoka,sans-serif;margin:6px 0}.csub{color:var(--soft);margin:0}.csub span[aria-hidden]{color:var(--sun)}
+.cdate{font-size:15px;color:var(--soft);margin:10px 0 0}
+.cert .row{justify-content:center;margin-top:14px}
+@media print{
+ body{background:#fff}
+ body>*:not(#certSheet){display:none!important}
+ #certSheet{position:static;display:block;background:none;padding:0;animation:none}
+ #certSheet .panel{outline:none;box-shadow:none;max-height:none;overflow:visible;width:100%;animation:none;background:#fff;color:#000}
+ #certSheet .row{display:none}
+ #cert{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:40px 30px}
+}

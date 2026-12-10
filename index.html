@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=Playwrite+US+Trad&family=Playwrite+DE+Grund&family=Playwrite+GB+S&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=4">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body data-view="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -108,7 +108,8 @@
    <svg class="dragon" viewBox="0 0 120 120"><path d="M28 62 5 38l9 23-11 8 22 7zM92 62l23-24-9 23 11 8-22 7z" fill="#8b4fd8"/><path d="M42 42l-4-18 12 14zM78 42l4-18-12 14z" fill="#ffc93c"/><circle cx="60" cy="70" r="34" fill="#e5484d"/><path d="M60 37l4 6-4 4-4-4z" fill="#ffc93c"/><ellipse cx="60" cy="88" rx="18" ry="11" fill="#ff8a7a"/><circle cx="54" cy="85" r="2" fill="#8e1f24"/><circle cx="66" cy="85" r="2" fill="#8e1f24"/><g class="eyes"><circle cx="47" cy="64" r="6" fill="#fff6c9"/><circle cx="73" cy="64" r="6" fill="#fff6c9"/><ellipse cx="47" cy="64" rx="2" ry="4.5" fill="#2b1d1a"/><ellipse cx="73" cy="64" rx="2" ry="4.5" fill="#2b1d1a"/></g><path class="mouth" d="M50 95q10 6 20 0" fill="none" stroke="#8e1f24" stroke-width="3" stroke-linecap="round"/></svg>
    <svg class="acc" id="acc" viewBox="0 0 120 120"></svg>
   </div></div>
-  <div class="seg" id="setSeg"><button data-s="upper" aria-pressed="true">ABC</button><button data-s="lower" aria-pressed="false">abc</button><button data-s="digits" aria-pressed="false">123</button></div>
+  <div class="streak" id="streak" role="img"></div>
+  <div class="seg" id="setSeg"><button data-s="upper" aria-pressed="true">ABC</button><button data-s="lower" aria-pressed="false">abc</button><button data-s="digits" aria-pressed="false">123</button><button data-s="bonus" id="segBonus" aria-pressed="false" aria-label="Ä Ö Ü ß" data-ta="bonusSet" hidden>ÄÖÜ</button></div>
   <div class="keys" id="keys"></div>
   <p class="pen lbl" id="penNote" data-t="penNote">Draw with a finger or an Apple Pencil.</p>
  </aside>
@@ -222,12 +223,36 @@
   <div class="row"><button class="btn main" id="unGo"><svg class="ic"><use href="#i-gift"/></svg><span data-t="myTreasures">My treasures</span></button><button class="btn" data-close data-t="ok">OK</button></div>
  </div>
 </div>
+<div class="sheet" id="boardSheet" hidden>
+ <div class="panel wide" role="dialog" aria-modal="true" aria-labelledby="bdTitle" tabindex="-1">
+  <div class="phead"><h2 id="bdTitle">Farm</h2><button class="ib close" data-close aria-label="Done" data-ta="done"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <p class="sum" data-t="sceneHelp">Drag stickers onto the picture, or tap one.</p>
+  <div class="scn" id="scn"><div id="scnArt"></div><div id="scnPl"></div></div>
+  <div class="tray" id="tray"></div>
+  <div class="row"><button class="btn" id="bdClear"><svg class="ic"><use href="#i-erase"/></svg><span data-t="clear">Clear</span></button><button class="btn main" data-close><span data-t="done">Done</span></button></div>
+ </div>
+</div>
+
+<div class="sheet" id="certSheet" hidden>
+ <div class="panel cert" role="dialog" aria-modal="true" aria-labelledby="certTitle" tabindex="-1">
+  <div id="cert">
+   <svg class="cbud" id="certBuddy" viewBox="0 0 120 120" aria-hidden="true"></svg>
+   <h2 id="certTitle" data-t="certTitle">Certificate</h2>
+   <div class="cname" id="certName"></div>
+   <p class="cline" id="certLine"></p>
+   <p class="csub"><span aria-hidden="true">★★★</span> <span data-t="certSub">Every letter with 3 stars</span> <span aria-hidden="true">★★★</span></p>
+   <p class="cdate" id="certDate"></p>
+  </div>
+  <div class="row"><button class="btn main" id="certPrint"><span data-t="print">Print</span></button><button class="btn" data-close data-t="ok">OK</button></div>
+ </div>
+</div>
+<div class="dragEl" id="dragEl" aria-hidden="true" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/glyphs.js?v=2" defer></script>
-<script src="js/i18n.js?v=3" defer></script>
-<script src="js/rewards.js?v=2" defer></script>
+<script src="js/glyphs.js?v=3" defer></script>
+<script src="js/i18n.js?v=4" defer></script>
+<script src="js/rewards.js?v=3" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
-<script src="js/app.js?v=4" defer></script>
+<script src="js/app.js?v=8" defer></script>
 </body>
 </html>

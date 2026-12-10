@@ -8,13 +8,16 @@ A handwriting practice site for kids and grown-ups, made for a tablet and an App
 - Pick a girl or boy look, each with its own colours, buddy and confetti.
 - **Practise**: capital letters, small letters and numbers. Watch the animated stroke order, trace the grey letter and earn up to 3 stars. The letter is checked by itself once it's finished; the star button checks it any time. After a check with at least 1 star, a **Next** button appears beside the star button and goes on to the next character in the current set (capitals, small letters or numbers, wrapping round at the end); **Clear** writes the same one again. The voice reads letters and numbers in the chosen language (English or German), using only a voice installed for that language, so switching between capitals, small letters and numbers never drops back to English.
 - **Challenges**: pages laid out like an exercise book (letter rows, A–Z, a–z, 1–10, short and long words with pictures, big numbers, the child's own name). Three levels: trace, trace and copy, or on my own. Finishing a challenge earns a bronze, silver or gold medal.
-- **Treasures**: stars and medals unlock stickers, pens, buddies, dress-up, backgrounds, confetti styles and two challenges (see below).
+- **Treasures**: stars and medals unlock stickers, pens, pen trails, paper styles, buddies, dress-up, backgrounds, confetti styles, sticker scenes, a name card and more (see below).
+- **Practice days**: a day counts once a letter or page gets at least 1 star. Days in a row grow a plant (seed, sprout, … sunflower, tree), shown beside the buddy and on the treasures page with a four-week calendar. A streak lasts until the end of the day after the last practice.
+- **Sticker scenes**: drag won stickers onto a farm, seaside or space picture (or tap one to drop it in). Tap a placed sticker to change its size; drag it off the picture to take it away. Scenes are saved.
+- **Name card**: once every letter of the child's name has 3 stars, a certificate shows the name in the child's own handwriting (their latest 3-star try of each letter; letters won before this feature use the model shape) and can be printed.
 
 **Grown-ups**
 - Trace a sentence in a joined, semi-joined or print style on lined paper, then copy it on the line below. Uses the Catppuccin Mocha colour theme.
 
 **Languages**
-- English (the default) and German. Switch on the "Pick your look" screen or in Settings. German changes all text, the voice, the word challenges, sticker words and the grown-ups sentences. Challenge and sticker words avoid ä, ö, ü and ß, because the letter shapes only cover a–z, A–Z and 0–9.
+- English (the default) and German. Switch on the "Pick your look" screen or in Settings. German changes all text, the voice, the word challenges, sticker words and the grown-ups sentences. In German, Ä Ö Ü ä ö ü ß unlock as a fourth practice set once every letter has a star; from then on the word challenges also use words with umlauts and ß (`shortB` and `longB` in `js/i18n.js`). The set and its treasure are hidden in English.
 
 **Settings** (kids only; the grown-ups area has none)
 - Language, kids look, icons only or icons with words, star rating (gentle, normal, strict), automatic checking, sound and voice, and the name for the "My name" challenge.
@@ -39,8 +42,8 @@ It needs an internet connection for the Google Fonts and for the QR code library
 | `index.html` | All views, dialogs and SVG icons |
 | `css/app.css` | Styles, kid themes and the grown-ups theme |
 | `js/i18n.js` | All interface text in English and German, plus German word lists, sticker words and treasure names. Missing keys fall back to English |
-| `js/glyphs.js` | Stroke paths for every letter and number, in drawing order |
-| `js/rewards.js` | Unlockables: stickers, items, what unlocks them, buddy dress-up art |
+| `js/glyphs.js` | Stroke paths for every letter and number, in drawing order, plus the German bonus letters |
+| `js/rewards.js` | Unlockables: stickers, items, what unlocks them, buddy dress-up art, sticker scene pictures |
 | `js/app.js` | Drawing pad, stroke animation, rating, challenges, settings and the progress link |
 | `manifest.webmanifest`, `icons/` | Home-screen app icon and metadata |
 
@@ -56,8 +59,13 @@ Unlocks are never stored: they are worked out from stars and medals each time, s
 | --- | --- |
 | Sticker for each letter and number | That character gets 3 stars |
 | Red, green, purple, rainbow, glitter pen | 10, 25, 50, 100, 150 stars in total |
+| Sparkles, little hearts, footprints pen trail | 20 stars, 3 stars on 20 characters, 5 medals |
+| Maths paper, sandy beach, chalkboard, starry night | 3 stars on 10 characters, 3 medals, 75 stars, 2 gold medals |
+| Farm, seaside, outer space sticker scenes | 1, 10, 25 stickers |
+| Name card | 3 stars on every letter of the name set in Settings |
+| Ä Ö Ü ß letters (German only) | A star on every capital and small letter |
 | Party hat, glasses, bow tie | A star on every capital letter, small letter, number |
-| Crown | 3 stars on all 62 characters |
+| Crown | 3 stars on all 62 letters and numbers |
 | Dino, cat, unicorn buddies | 3 stars on every number, capital letter, small letter |
 | Dragon buddy | 3 gold medals |
 | Under the sea, jungle, space backgrounds | First medal, first silver, first gold |
@@ -65,9 +73,7 @@ Unlocks are never stored: they are worked out from stars and medals each time, s
 | Long words challenge | A medal in Short words |
 | "On my own" level | 2 medals |
 
-## Ideas
-
-- Daily streaks (e.g. practised 3 days in a row). Needs dates stored, and streaks would not travel with the progress link.
+What is kept in this browser only and does **not** travel with the progress link: practice days, sticker scenes and the saved handwriting for the name card. Reset clears them too.
 
 ## Releasing a change
 
@@ -75,4 +81,4 @@ GitHub Pages lets browsers cache CSS and JS for 4 hours, but the page itself for
 
 ## Progress link format
 
-`#p-{look}{labels}{rating}{62 star digits}-{medal digits}`. The character order is part of the format: new characters or challenges must be **appended** at the end so old links keep loading.
+`#p-{look}{labels}{rating}{69 star digits}-{medal digits}` (older 36- and 62-digit links still load). The character order is part of the format: new characters or challenges must be **appended** at the end so old links keep loading.
