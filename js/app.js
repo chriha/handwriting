@@ -35,7 +35,13 @@ const sfx={
  win(n){if(S.sound!=='on')return;[523,659,784,1047,1319].slice(0,n+2).forEach((f,i)=>tone(f,i*.11,.35));if(n===3)[1568,2093].forEach((f,i)=>tone(f,.6+i*.09,.4,'sine',.1))},
  fanfare(){if(S.sound!=='on')return;[523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,.3,'square',.07))},
  soft(){if(S.sound==='on'){tone(392,0,.25);tone(330,.18,.35)}}};
-function say(t){if(S.voice!=='on'||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=t('voice');u.rate=.9;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+/* a voice for the current language: the device's default one for it if there is one, else any that matches */
+function voiceFor(tag){const vs=speechSynthesis.getVoices(),base=tag.slice(0,2),
+  m=vs.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(base));
+ return m.find(v=>v.lang.replace('_','-')===tag&&v.default)||m.find(v=>v.lang.replace('_','-')===tag)||m.find(v=>v.default)||m[0]||null}
+if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>speechSynthesis.getVoices())}
+function say(text){if(S.voice!=='on'||!window.speechSynthesis||!text)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text),tag=t('voice'),v=voiceFor(tag);
+ u.lang=v?v.lang.replace('_','-'):tag;if(v)u.voice=v;u.rate=.9;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
 const sayChar=c=>say(c in G.digits?t('sayNumber',c):c in G.lower?t('saySmall',c):t('sayBig',c));
 
 /* ---------- confetti ---------- */
@@ -191,11 +197,11 @@ const stopAnim=()=>{cancelAnimationFrame(raf);raf=0;anim.innerHTML=''};
 const clearStars=()=>$$('#stars svg').forEach(s=>s.classList.remove('on'));
 /* feedback text is kept as a function so it can be shown again in another language */
 let fbFn=()=>'';const say0=f=>{fbFn=f;fbText.textContent=f()};
-/* after a check: write the same character again, or go on to the next one in the current set */
+/* after a check with at least 1 star: go on to the next one in the current set (Clear writes it again) */
 const nextOf=c=>{const ks=Object.keys(SETS[set]),i=ks.indexOf(c);return ks[(i+1)%ks.length]};
 const after=$('#after');
-function showAfter(n){const nx=nextOf(cur);$('#nextC').textContent=nx;$('#nextChar').setAttribute('aria-label',t('nextAria',nx));
- after.hidden=false;$('#nextChar').classList.toggle('nudge',n===3);$('#again').classList.toggle('nudge',n>0&&n<3)}
+function showAfter(n){if(n<1)return hideAfter();const nx=nextOf(cur);$('#nextC').textContent=nx;$('#nextChar').setAttribute('aria-label',t('nextAria',nx));
+ after.hidden=false;$('#nextChar').classList.toggle('nudge',n===3)}
 function hideAfter(){after.hidden=true;$$('#after .btn').forEach(b=>b.classList.remove('nudge'))}
 /* auto-check: once the child pauses after drawing enough of the letter, check it without pressing the star */
 let autoT=0;const cancelAuto=()=>{clearTimeout(autoT);autoT=0;$$('.btn.check').forEach(b=>b.classList.remove('soon'))};
@@ -271,7 +277,6 @@ $('#play').onclick=()=>{$('#play').classList.remove('nudge');kp.clear();clearSta
 $('#tgl').onclick=()=>{guideOn=!guideOn;$('#tgl').setAttribute('aria-pressed',guideOn);for(const g of[ghost,ghostLine,marks])g.classList.toggle('off',!guideOn)};
 $('#undo').onclick=()=>{cancelAuto();kp.undo();miss.innerHTML='';hideAfter()};
 $('#clear').onclick=()=>{cancelAuto();kp.clear();miss.innerHTML='';clearStars();hideAfter()};
-$('#again').onclick=()=>{sfx.tap();kp.clear();miss.innerHTML='';clearStars();hideAfter();$('#play').classList.remove('nudge');say0(()=>t('watch',cur))};
 $('#nextChar').onclick=()=>{sfx.tap();choose(nextOf(cur),true)};
 $('#check').onclick=check;
 $$('.face').forEach(b=>b.onclick=()=>{S.kid=b.dataset.kid;saveS();sfx.win(1);show()});
