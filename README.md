@@ -69,6 +69,10 @@ Unlocks are never stored: they are worked out from stars and medals each time, s
 
 - Daily streaks (e.g. practised 3 days in a row). Needs dates stored, and streaks would not travel with the progress link.
 
+## Releasing a change
+
+GitHub Pages lets browsers cache CSS and JS for 4 hours, but the page itself for only 10 minutes. When you change a file in `css/` or `js/`, raise the `?v=` number on its links at the bottom and top of `index.html`, or browsers may load the new page with the old scripts.
+
 ## Progress link format
 
 `#p-{look}{labels}{rating}{62 star digits}-{medal digits}`. The character order is part of the format: new characters or challenges must be **appended** at the end so old links keep loading.
