@@ -240,6 +240,9 @@ function grade(us,g,align){
   const f=U.flat(),xs=f.map(p=>p[0]),ys=f.map(p=>p[1]),ux=(Math.min(...xs)+Math.max(...xs))/2,uy=(Math.min(...ys)+Math.max(...ys))/2,uh=Math.max(...ys)-Math.min(...ys);
   const gx=(g.x0+g.x1)/2,gy=(g.y0+g.y1)/2,gh=g.y1-g.y0,k=uh>6?Math.min(1.6,Math.max(.6,gh/uh)):1;
   U=U.map(s=>s.map(p=>[gx+(p[0]-ux)*k,gy+(p[1]-uy)*k]))}
+ /* rate the line the pen drew, not only the points it reported: a quick stroke sends points far apart, and on small
+    letters the gaps between them made a neat letter look half missed. Fill in a point every unit, as the ink is drawn. */
+ U=U.map(s=>{const o=[s[0]];for(let i=1;i<s.length;i++){const a=s[i-1],b=s[i],k=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let j=1;j<=k;j++)o.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k])}return o});
  const f=U.flat();
  if(!f.length)return{n:0,missed:g.pts,outside:[],cov:0,acc:0,countOk:false,ord:0};
  const near=(p,arr)=>{for(const q of arr)if(Math.abs(p[0]-q[0])<tol&&Math.abs(p[1]-q[1])<tol&&Math.hypot(p[0]-q[0],p[1]-q[1])<tol)return true;return false};
@@ -254,8 +257,7 @@ function grade(us,g,align){
  const pass=t=>cov>=t[0]&&acc>=t[1];
  /* a perfect score always needs exactly the letter's number of strokes; gentle only waives the start points */
  let n=pass(R.three)&&countOk&&(!R.order||ord===1)&&ratio<R.ink?3:pass(R.two)&&ratio<R.ink+.3?2:pass(R.one)?1:0;
- const orig=us.flat();
- return{n,cov,acc,ord,countOk,ratio,missed,outside:align?[]:outIdx.map(i=>orig[i])};
+ return{n,cov,acc,ord,countOk,ratio,missed,outside:align?[]:outIdx.map(i=>f[i])};
 }
 const tipFor=(r,c)=>{
  if(r.n===3)return '';
