@@ -408,3 +408,7 @@ button.tile:active{transform:scale(.94)}
 .prose h3{font:600 18px/1.25 Fredoka,sans-serif;margin:22px 0 6px}
 .prose p{margin:0 0 10px}.prose ul{margin:0 0 10px;padding-left:22px}.prose li{margin:3px 0}
 .prose .addr{font-size:18px;line-height:1.5}
+/* eraser: a switch that stays fully visible when off, filled when on (placed last so the themes do not override it) */
+.btn.erase[aria-pressed=false]{opacity:1}
+.btn.erase[aria-pressed=true],[data-mocha] .adults .btn.erase[aria-pressed=true]{background:var(--base,#e5484d);border-color:var(--base,#e5484d);color:#fff}
+canvas.erasing{cursor:cell}

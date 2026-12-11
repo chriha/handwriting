@@ -160,8 +160,16 @@ function practised(){const k=dayKey();if(days.includes(k))return;days.push(k);da
 
 /* ---------- drawing pad, shared by every view; points kept in the view's own units so ink survives resizes ---------- */
 let penSeen=false;
+/* the eraser is one switch for every pad: it removes whole strokes, never parts of one, so the rating still sees
+   clean strokes; it turns itself off once a gesture has erased something, so the next touch writes again */
+let erasing=false;
+function setErase(on){erasing=on;$$('.btn.erase').forEach(b=>b.setAttribute('aria-pressed',on));$$('canvas').forEach(c=>c.classList.toggle('erasing',on))}
 function pad(cv,box,lw,onStart,onEnd,inkFx,trails){
- const ctx=cv.getContext('2d');let strokes=[],cur=null,curId=null;
+ /* slots keeps each stroke at its place in the writing order; an erased stroke leaves a hole that the next new
+    stroke fills, so redrawing a wrong first line still counts as the first line. hist makes Undo step back
+    through both drawing and erasing. */
+ const ctx=cv.getContext('2d');let slots=[],hist=[],cur=null,curId=null,rub=null,rubbed=false;
+ const live=()=>slots.filter(Boolean),R=lw*2;
  const fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);redraw()};
  const seg=(a,b,i=0)=>{const f=inkFx&&inkFx();if(f==='rainbow')ctx.strokeStyle=`hsl(${(i*5)%360} 85% 55%)`;
   ctx.lineWidth=lw*(.55+b[2]*.9);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
@@ -169,21 +177,35 @@ function pad(cv,box,lw,onStart,onEnd,inkFx,trails){
    if(h<.22){ctx.fillStyle=h<.11?'#fff':'#fff3a0';ctx.beginPath();ctx.arc(b[0]+((h*40)%1-.5)*lw,b[1]+((h*70)%1-.5)*lw,lw*.28,0,7);ctx.fill()}}};
  const style=()=>{ctx.strokeStyle=getComputedStyle(cv).color;ctx.lineCap=ctx.lineJoin='round'};
  function redraw(){const b=box(),sx=cv.width/b.w,sy=cv.height/b.h;ctx.setTransform(sx,0,0,sy,-b.x*sx,-b.y*sy);ctx.clearRect(b.x,b.y,b.w,b.h);style();
-  for(const s of strokes){if(s.length===1)seg(s[0],s[0]);for(let i=1;i<s.length;i++)seg(s[i-1],s[i],i)}}
+  for(const s of live()){if(s.length===1)seg(s[0],s[0]);for(let i=1;i<s.length;i++)seg(s[i-1],s[i],i)}
+  if(rub){ctx.save();ctx.globalAlpha=.5;ctx.lineWidth=.8;ctx.setLineDash([2,1.5]);ctx.beginPath();ctx.arc(rub[0],rub[1],R,0,7);ctx.stroke();ctx.restore()}}
+ /* erase every stroke that comes within R of the eraser's path from a to b */
+ const near=(q,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,k=l?Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l)):0;return Math.hypot(q[0]-a[0]-k*dx,q[1]-a[1]-k*dy)<R};
+ const wipe=(a,b)=>{slots.forEach((s,i)=>{if(s&&s.some(q=>near(q,a,b))){slots[i]=null;hist.push({i,s});rubbed=true}});rub=b;redraw()};
  const pt=e=>{const r=cv.getBoundingClientRect(),b=box();return[b.x+(e.clientX-r.left)/r.width*b.w,b.y+(e.clientY-r.top)/r.height*b.h,e.pointerType==='pen'?(e.pressure||.5):.5]};
  cv.addEventListener('pointerdown',e=>{
   /* first Apple Pencil touch: from now on fingers are ignored, and a resting palm's marks made before are dropped */
-  if(e.pointerType==='pen'&&!penSeen){penSeen=true;$('#penNote').dataset.t='penFound';$('#penNote').textContent=t('penFound');cur=null;strokes=strokes.filter(s=>!s.touch);redraw()}
+  if(e.pointerType==='pen'&&!penSeen){penSeen=true;$('#penNote').dataset.t='penFound';$('#penNote').textContent=t('penFound');cur=null;slots=live().filter(s=>!s.touch);hist=[];redraw()}
   if(penSeen&&e.pointerType==='touch')return;
-  e.preventDefault();cv.setPointerCapture(e.pointerId);onStart&&onStart();style();cur=[pt(e)];cur.touch=e.pointerType==='touch';curId=e.pointerId;strokes.push(cur);seg(cur[0],cur[0]);trails&&trail(e,true)});
- cv.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==curId)return;e.preventDefault();
+  e.preventDefault();cv.setPointerCapture(e.pointerId);curId=e.pointerId;cur=null;
+  if(erasing){rubbed=false;const p=pt(e);onStart&&onStart();wipe(p,p);return}
+  rub=null;onStart&&onStart();style();cur=[pt(e)];cur.touch=e.pointerType==='touch';
+  let i=slots.findIndex(s=>!s);if(i<0)i=slots.length;slots[i]=cur;hist.push({i,add:1});seg(cur[0],cur[0]);trails&&trail(e,true)});
+ cv.addEventListener('pointermove',e=>{if(e.pointerId!==curId)return;
+  if(rub){e.preventDefault();wipe(rub,pt(e));return}
+  if(!cur)return;e.preventDefault();
   const ce=e.getCoalescedEvents&&e.getCoalescedEvents();for(const c of(ce&&ce.length?ce:[e])){const p=pt(c),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<.2)continue;cur.push(p);seg(l,p,cur.length-1)}
   trails&&trail(e)});
  /* only the pointer drawing the stroke ends it: a palm or finger lifting off must not cut a pencil stroke in two */
- const end=e=>{if(!cur||e.pointerId!==curId)return;cur=null;onEnd&&onEnd()};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ const end=e=>{if(e.pointerId!==curId)return;
+  if(rub){rub=null;redraw();if(rubbed){setErase(false);live().length&&onEnd&&onEnd()}return}
+  if(!cur)return;cur=null;onEnd&&onEnd()};
+ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
  const ro=new ResizeObserver(fit);ro.observe(cv);
- return{get strokes(){return strokes},set strokes(v){strokes=v;redraw()},clear(){strokes=[];redraw()},undo(){strokes.pop();redraw()},redraw,fit};
+ return{get strokes(){return live()},set strokes(v){slots=v;hist=[];redraw()},
+  clear(){slots=[];hist=[];cur=rub=null;setErase(false);redraw()},
+  undo(){const h=hist.pop();if(!h)return;slots[h.i]=h.add?null:h.s;while(slots.length&&!slots[slots.length-1])slots.pop();redraw()},redraw,fit};
 }
 
 /* ---------- glyph geometry: measured once per character, in letter units ---------- */
@@ -642,7 +664,8 @@ function layout(){
 }
 const relayout=()=>{const f=$('#font').value;document.fonts.load(`40px "${f}"`).then(layout,layout)};
 $('#font').onchange=relayout;$('#phrase').onchange=()=>{ap.clear();relayout()};$('#own').oninput=()=>{$('#own').dataset.edited=1;layout()};
-$('#undo2').onclick=()=>ap.undo();$('#clear2').onclick=()=>ap.clear();
+$('#undo2').onclick=()=>ap.undo();
+$$('.btn.erase').forEach(b=>b.onclick=()=>setErase(!erasing));$('#clear2').onclick=()=>ap.clear();
 const pro=new ResizeObserver(()=>layout());pro.observe(paper);
 
 /* ---------- progress link and QR code ----------

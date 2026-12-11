@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="css/app.css?v=13">
+<link rel="stylesheet" href="css/app.css?v=14">
 </head>
 <body data-view="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -27,6 +27,7 @@
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></symbol>
  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4.5 10H14a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5V4.5h5v2M6.5 6.5l1 13.5h9l1-13.5M10 10.5v6M14 10.5v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-erase" viewBox="0 0 24 24"><path d="m14.5 4 6 6-9.5 9.5H6L3 16.5a2 2 0 0 1 0-2.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m9 9.5 6 6M11 19.5h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -97,7 +98,8 @@
    <button class="btn main" id="play" aria-label="Show me" data-ta="showMe"><svg class="ic"><use href="#i-play"/></svg><span class="lbl" data-t="showMe">Show me</span></button>
    <button class="btn" id="tgl" aria-pressed="true" aria-label="Guide" data-ta="guide"><svg class="ic"><use href="#i-eye"/></svg><span class="lbl" data-t="guide">Guide</span></button>
    <button class="btn" id="undo" aria-label="Undo" data-ta="undo"><svg class="ic"><use href="#i-undo"/></svg><span class="lbl" data-t="undo">Undo</span></button>
-   <button class="btn" id="clear" aria-label="Clear" data-ta="clear"><svg class="ic"><use href="#i-erase"/></svg><span class="lbl" data-t="clear">Clear</span></button>
+   <button class="btn erase" id="erase" aria-pressed="false" aria-label="Eraser" data-ta="erase"><svg class="ic"><use href="#i-erase"/></svg><span class="lbl" data-t="erase">Eraser</span></button>
+   <button class="btn" id="clear" aria-label="Clear" data-ta="clear"><svg class="ic"><use href="#i-trash"/></svg><span class="lbl" data-t="clear">Clear</span></button>
    <button class="btn check" id="check" aria-label="Check" data-ta="check"><svg class="ic"><use href="#i-star"/></svg><span class="lbl" data-t="check">Check</span></button>
    <button class="btn main after" id="nextChar" aria-label="Next" hidden><span class="lbl" data-t="next">Next</span><b class="nc" id="nextC" aria-hidden="true"></b><svg class="ic"><use href="#i-next"/></svg></button>
   </div>
@@ -140,7 +142,8 @@
    <div class="lv sz" role="group" aria-label="Letter size" data-ta="letterSize"><button data-z="m" aria-label="Normal letters" data-ta="szM"><b>A</b></button><button data-z="l" aria-label="Big letters" data-ta="szL"><b>A</b></button><button data-z="xl" aria-label="Giant letters" data-ta="szXL"><b>A</b></button></div>
    <span class="grow"></span>
    <button class="btn" id="bkUndo" aria-label="Undo" data-ta="undo"><svg class="ic"><use href="#i-undo"/></svg><span class="lbl" data-t="undo">Undo</span></button>
-   <button class="btn" id="bkClear" aria-label="Clear" data-ta="clear"><svg class="ic"><use href="#i-erase"/></svg><span class="lbl" data-t="clear">Clear</span></button>
+   <button class="btn erase" id="bkErase" aria-pressed="false" aria-label="Eraser" data-ta="erase"><svg class="ic"><use href="#i-erase"/></svg><span class="lbl" data-t="erase">Eraser</span></button>
+   <button class="btn" id="bkClear" aria-label="Clear" data-ta="clear"><svg class="ic"><use href="#i-trash"/></svg><span class="lbl" data-t="clear">Clear</span></button>
    <button class="btn check" id="bkCheck" aria-label="Check" data-ta="check"><svg class="ic"><use href="#i-star"/></svg><span class="lbl" data-t="check">Check</span></button>
    <button class="btn main" id="bkNext" aria-label="Next page" data-ta="nextPage" hidden><svg class="ic"><use href="#i-next"/></svg><span class="lbl" data-t="next">Next</span></button>
   </div>
@@ -166,7 +169,8 @@
   <label><span data-t="sentence">Sentence</span><select id="phrase"></select></label>
   <label id="ownWrap" hidden><span data-t="yourText">Your text</span><input id="own" maxlength="120" value="Practice makes progress."></label>
   <button class="btn" id="undo2"><svg class="ic"><use href="#i-undo"/></svg><span data-t="undo">Undo</span></button>
-  <button class="btn" id="clear2"><svg class="ic"><use href="#i-erase"/></svg><span data-t="clear">Clear</span></button>
+  <button class="btn erase" id="erase2" aria-pressed="false"><svg class="ic"><use href="#i-erase"/></svg><span data-t="erase">Eraser</span></button>
+  <button class="btn" id="clear2"><svg class="ic"><use href="#i-trash"/></svg><span data-t="clear">Clear</span></button>
  </div>
  <div class="paper" id="paper"><svg id="lines" aria-hidden="true"></svg><canvas id="ink2" aria-label="Writing paper" data-ta="paper"></canvas></div>
 </main>
@@ -390,7 +394,7 @@
   <p class="sum" data-t="sceneHelp">Drag stickers onto the picture, or tap one.</p>
   <div class="scn" id="scn"><div id="scnArt"></div><div id="scnPl"></div></div>
   <div class="tray" id="tray"></div>
-  <div class="row"><button class="btn" id="bdClear"><svg class="ic"><use href="#i-erase"/></svg><span data-t="clear">Clear</span></button><button class="btn main" data-close><span data-t="done">Done</span></button></div>
+  <div class="row"><button class="btn" id="bdClear"><svg class="ic"><use href="#i-trash"/></svg><span data-t="clear">Clear</span></button><button class="btn main" data-close><span data-t="done">Done</span></button></div>
  </div>
 </div>
 
@@ -411,9 +415,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="js/glyphs.js?v=4" defer></script>
-<script src="js/i18n.js?v=9" defer></script>
+<script src="js/i18n.js?v=10" defer></script>
 <script src="js/rewards.js?v=3" defer></script>
 <script src="js/vendor/qrcode.min.js?v=1" defer></script>
-<script src="js/app.js?v=15" defer></script>
+<script src="js/app.js?v=16" defer></script>
 </body>
 </html>
