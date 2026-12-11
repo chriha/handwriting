@@ -452,20 +452,20 @@ function wrapRows(content,W){
  return rows;
 }
 const RH={trace:135,copy:135,free:185};
-/* letter size: screen pixels per page unit, so bigger letters need no pinch-zoom */
-const ZOOM={m:1.6,l:2.1,xl:2.7};
+/* letter size: screen pixels per page unit. Normal is near the size kids write on paper; Big and Giant help small hands and need no pinch-zoom */
+const ZOOM={m:1,l:1.6,xl:2.4};
 function startChallenge(id){
  const ch=CH.find(c=>c.id===id);
  {const lk=lockOf(ch);if(lk){toast(lk.msg());sfx.soft();return}}
  if(id==='name'&&!S.name.trim()){openSettings();setTimeout(()=>$('#kidName').focus(),50);return}
  $('#chList').hidden=true;$('#book').hidden=false;
- const pw=$('#book').clientWidth,W=Math.round(clamp(pw/(ZOOM[S.size]||1.6),200,900));
+ const pw=$('#book').clientWidth,W=Math.round(clamp(pw/(ZOOM[S.size]||1),200,1400));
  const rows=wrapRows(ch.gen(),W),lv=levelNow();
  const all=lv==='copy'?rows.flatMap(r=>[{items:r,mode:'trace'},{items:r,mode:'copy'}]):rows.map(r=>({items:r,mode:lv}));
  const scale=pw/W,avail=Math.max(260,innerHeight-$('#page').getBoundingClientRect().top-90);
  let per=clamp(Math.floor(avail/(RH[lv]*scale)),1,5);if(lv==='copy'&&per>1)per-=per%2;
  const pages=[];for(let i=0;i<all.length;i+=per)pages.push(all.slice(i,i+per));
- bk={ch,W,pages,page:0,results:[],H:100};
+ bk={ch,W,pages,page:0,results:[],H:100,size:S.size};
  syncLevel();renderPage();say(t(ch.lbl));
 }
 function renderPage(){
@@ -530,11 +530,9 @@ function finish(){
 function syncLevel(){const lv=levelNow(),lk=!unl('ch-free');$$('#lv button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.l===lv);b.classList.toggle('locked',b.dataset.l==='free'&&lk)})}
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b){sfx.tap();startChallenge(b.dataset.id)}});
 $('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!bk)return;if(b.classList.contains('locked')){toast(hint(item('ch-free')));return}S.level=b.dataset.l;saveS();sfx.tap();startChallenge(bk.ch.id)});
-/* one choice for the board and the book; the book lays its page out again, the board keeps its ink.
-   The board offers only Normal and Big: once Big lets it use the full height there is no room to grow, so Giant shows there as Big */
-const szOf=g=>g.classList.contains('lv')||S.size!=='xl'?S.size:'l';
-function syncSize(){if(!ZOOM[S.size])S.size='m';root.dataset.size=S.size;$$('.sz').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===szOf(g))))}
-$$('.sz').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.z===szOf(g))return;S.size=b.dataset.z;saveS();sfx.tap();syncSize();if(bk&&!$('#book').hidden)startChallenge(bk.ch.id)}));
+/* one choice for the board and the book; the book lays its page out again (at once, or when its tab shows again, as a hidden page has no width), the board keeps its ink */
+function syncSize(){if(!ZOOM[S.size])S.size='m';root.dataset.size=S.size;$$('.sz button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===S.size))}
+$$('.sz').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.z===S.size)return;S.size=b.dataset.z;saveS();sfx.tap();syncSize();if(bk&&document.body.dataset.view==='challenges')startChallenge(bk.ch.id)}));
 syncSize();
 $('#bkBack').onclick=()=>{cancelAuto();bk=null;$('#book').hidden=true;$('#chList').hidden=false;renderCards()};
 $('#bkUndo').onclick=()=>{cancelAuto();if(bk)bk.checked=false;bp.undo();$('#bkMiss').innerHTML='';$('#bkStars').innerHTML=''};
@@ -755,6 +753,7 @@ function show(){
  if(v==='kids'&&!kidsReady){kidsReady=true;renderKeys();choose(cur,false)}
  if(v==='kids')renderStreak();
  if(v==='challenges'&&!bk){$('#book').hidden=true;$('#chList').hidden=false;renderCards()}
+ if(v==='challenges'&&bk&&bk.size!==S.size)startChallenge(bk.ch.id);
  if(v==='treasure')renderTreasure();
  if(v==='grown-ups')relayout();
  scrollTo(0,0);
