@@ -14,7 +14,26 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- saved settings and progress (this browser only) ---------- */
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const S=Object.assign({kid:null,labels:'icons',sound:'on',voice:'on',rating:'normal',level:'trace',size:'m',name:'',auto:'on',lang:'en'},load('wa-settings',{}));
+/* ---------- child profiles: each child keeps their own stars, medals, days, treasures and kid settings under
+   wa-p-{id}-{key}. Language, sound and voice belong to the device (wa-settings). The page reloads to switch child,
+   so every piece of state below is simply loaded for the active child. ---------- */
+const DEV=['lang','sound','voice'],PKEYS=['stars','medals','days','boards','ink','seen'];
+const PICS=['🦊','🐼','🐸','🦁','🐨','🐯','🐰','🐻','🐙','🦄','🐢','🐳','🐝','🦉','🐧','🐞'];
+const COLS=['#ff5fa2','#1769d1','#19b36b','#ffb020','#a35de0','#e5484d','#14a9b8','#f07c2a'];
+const MAXP=8,pkey=(id,k)=>`wa-p-${id}-${k}`,newId=()=>Math.random().toString(36).slice(2,8);
+const pick1=(all,used)=>all.find(x=>!used.includes(x))??all[used.length%all.length];
+let PROF=load('wa-profiles',null);
+if(!PROF||!Array.isArray(PROF.list)||!PROF.list.length){/* first run, or progress from before profiles: it becomes the first child */
+ const id=newId(),old=load('wa-settings',{}),mine={},dev={};
+ for(const k in old)(DEV.includes(k)?dev:mine)[k]=old[k];
+ PKEYS.forEach(k=>{const v=localStorage.getItem('wa-'+k);if(v!==null)try{localStorage.setItem(pkey(id,k),v)}catch(e){}});
+ save(pkey(id,'settings'),mine);PROF={list:[{id,pic:PICS[0],col:0}],active:id};save('wa-profiles',PROF);save('wa-settings',dev);
+ PKEYS.forEach(k=>localStorage.removeItem('wa-'+k))}
+if(!PROF.list.some(p=>p.id===PROF.active))PROF.active=PROF.list[0].id;
+const PID=PROF.active,pk=k=>pkey(PID,k),saveProf=()=>save('wa-profiles',PROF);
+const profSet=id=>Object.fromEntries(Object.entries(load(pkey(id,'settings'),{})).filter(([k])=>!DEV.includes(k)));
+const S=Object.assign({kid:null,labels:'icons',sound:'on',voice:'on',rating:'normal',level:'trace',size:'m',name:'',auto:'on',lang:'en'},
+ Object.fromEntries(Object.entries(load('wa-settings',{})).filter(([k])=>DEV.includes(k))),profSet(PID));
 /* ---------- language (js/i18n.js): English first, German second; missing keys fall back to English ---------- */
 const I18N=window.I18N;if(!I18N[S.lang])S.lang='en';
 const t=(k,...a)=>{const L=I18N[S.lang],v=k in L?L[k]:I18N.en[k];return typeof v==='function'?v(...a):v};
@@ -22,8 +41,9 @@ const de=()=>S.lang==='de'?I18N.de:null;
 const rName=r=>(de()&&de().items[r.id]||[r.name])[0];
 const rHow=r=>(de()&&de().items[r.id]||[0,r.how])[1];
 const stk=c=>(de()?de().stickerSet:window.REWARDS.stickers)[c];
-let stars=load('wa-stars',{}),medals=load('wa-medals',{});
-const saveS=()=>save('wa-settings',S),saveStars=()=>save('wa-stars',stars),saveMedals=()=>save('wa-medals',medals);
+let stars=load(pk('stars'),{}),medals=load(pk('medals'),{});
+const saveS=()=>{const dev={},mine={};for(const k in S)(DEV.includes(k)?dev:mine)[k]=S[k];save('wa-settings',dev);save(pk('settings'),mine)},
+ saveStars=()=>save(pk('stars'),stars),saveMedals=()=>save(pk('medals'),medals);
 
 /* ---------- sound and voice ---------- */
 let ac=null;
@@ -129,11 +149,11 @@ function applyRewards(kidView){
 const bonusOpen=()=>S.lang==='de'&&unl('ch-bonus');
 const chars=()=>bonusOpen()?ALL:BASE;
 /* what was already unlocked when unlocks were first seen is not announced again */
-let seen=load('wa-seen',null),CHI=[];/* CHI: challenge unlocks, filled in once the challenges are defined */
-const markSeen=()=>{const st=stats();[...REAL,...CHI].forEach(r=>{if(shown(r)&&has(r,st))seen[r.id]=1});save('wa-seen',seen)};
+let seen=load(pk('seen'),null),CHI=[];/* CHI: challenge unlocks, filled in once the challenges are defined */
+const markSeen=()=>{const st=stats();[...REAL,...CHI].forEach(r=>{if(shown(r)&&has(r,st))seen[r.id]=1});save(pk('seen'),seen)};
 if(!seen){seen={};markSeen()}
 let unlockQ=[];
-function noteUnlocks(){const st=stats(),n=[...REAL,...CHI].filter(r=>shown(r)&&!seen[r.id]&&has(r,st));if(!n.length)return;n.forEach(r=>seen[r.id]=1);save('wa-seen',seen);
+function noteUnlocks(){const st=stats(),n=[...REAL,...CHI].filter(r=>shown(r)&&!seen[r.id]&&has(r,st));if(!n.length)return;n.forEach(r=>seen[r.id]=1);save(pk('seen'),seen);
  unlockQ.push(...n.filter((r,i)=>n.findIndex(x=>rName(x)===rName(r))===i))}/* Long words can open twice at once (letters and medal) */
 function flushUnlocks(ms){if(!unlockQ.length)return;setTimeout(()=>{
  if(!unlockQ.length||$$('.sheet').some(x=>!x.hidden))return;/* waits for the open sheet; closing it calls this again */
@@ -148,14 +168,14 @@ function toast(m,quiet){const t=$('#toast');t.textContent=m;t.hidden=false;t.cla
 /* ---------- practice days: a streak grows a plant. Kept in this browser only (not in the progress link) ---------- */
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const addDay=(k,n)=>{const[y,m,d]=k.split('-').map(Number);return dayKey(new Date(y,m-1,d+n))};
-let days=(v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):[])(load('wa-days',[]));
+let days=(v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):[])(load(pk('days'),[]));
 /* a streak still counts until the end of the day after the last practice */
 function streak(){const s=new Set(days),today=dayKey();let k=s.has(today)?today:addDay(today,-1),n=0;while(s.has(k)){n++;k=addDay(k,-1)}return n}
 function bestStreak(){let best=0,run=0,prev=null;for(const k of[...new Set(days)].sort()){run=prev&&addDay(prev,1)===k?run+1:1;best=Math.max(best,run);prev=k}return best}
 const PLANT=[[14,'🌳'],[7,'🌻'],[5,'🌷'],[3,'🪴'],[2,'🌿'],[1,'🌱'],[0,'🌰']];
 const plant=n=>PLANT.find(([m])=>n>=m)[1];
 function renderStreak(){const n=streak(),el=$('#streak');el.innerHTML=`<span class="pl" aria-hidden="true">${plant(n)}</span>${n?`<b>🔥 ${n}</b>`:''}`;el.setAttribute('aria-label',n?t('streakNow',n):t('streakNone'))}
-function practised(){const k=dayKey();if(days.includes(k))return;days.push(k);days=days.slice(-400);save('wa-days',days);renderStreak();
+function practised(){const k=dayKey();if(days.includes(k))return;days.push(k);days=days.slice(-400);save(pk('days'),days);renderStreak();
  const n=streak();setTimeout(()=>{toast(n>1?t('streakUp',n):t('streakStart'),true);const el=$('#streak');el.classList.remove('grow');void el.offsetWidth;el.classList.add('grow')},2600)}
 
 /* ---------- drawing pad, shared by every view; points kept in the view's own units so ink survives resizes ---------- */
@@ -331,8 +351,8 @@ function choose(c,speak){
 }
 function react(cls){buddy.classList.remove('cheer','hmm');void buddy.offsetWidth;buddy.classList.add(cls);setTimeout(()=>buddy.classList.remove(cls),1800)}
 /* the child's own 3-star letters, kept (in letter units) for the name card */
-let inks=load('wa-ink',{});
-function saveInk(c,s){inks[c]=s.map(st=>st.filter((p,i)=>i%2===0||i===st.length-1).map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)]));save('wa-ink',inks)}
+let inks=load(pk('ink'),{});
+function saveInk(c,s){inks[c]=s.map(st=>st.filter((p,i)=>i%2===0||i===st.length-1).map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)]));save(pk('ink'),inks)}
 /* praise is picked by position, so the same cheer is shown again after switching language */
 const praise=(n,i)=>{const a=t('praise')[n];return a[i%a.length]};
 function check(){
@@ -410,7 +430,7 @@ function lockOf(c){
  return null}
 /* newly opened challenges are announced like treasures (not shown on the treasure page) */
 CHI=CH.filter(c=>!c.quiet).map(c=>({id:'chal-'+c.id,k:'ch',em:'🏆',get name(){return t(c.lbl)},need:()=>[lockOf(c)?0:1,1]}));
-if(!seen['chal-v1']){CHI.forEach(r=>{if(has(r))seen[r.id]=1});seen['chal-v1']=1;save('wa-seen',seen)}
+if(!seen['chal-v1']){CHI.forEach(r=>{if(has(r))seen[r.id]=1});seen['chal-v1']=1;save(pk('seen'),seen)}
 const levelNow=()=>S.level==='free'&&!unl('ch-free')?'copy':S.level;
 function card(c){const m=medals[c.id]||0,p=c.prev(),lk=lockOf(c);
  return`<button class="card${lk?' locked':''}" data-id="${c.id}" aria-label="${esc(t(c.lbl))}${lk?t('locked'):''}">${lk?'<svg class="lk"><use href="#i-lock"/></svg>':''}<span class="pv">${p?esc(p):`<svg class="fc"><use href="#f-${S.kid==='girl'?'girl':'boy'}"/></svg>`}</span><span class="lbl">${esc(t(c.lbl))}</span>`
@@ -594,7 +614,7 @@ $('#tr').addEventListener('click',e=>{
 $('#unGo').onclick=()=>{closeSheet($('#unlockSheet'));location.hash='treasure'};
 
 /* ---------- sticker scenes: drag won stickers onto a picture; positions are kept in % of the picture ---------- */
-let boards=load('wa-boards',{}),bd=null,drag=null,dragEnd=0;
+let boards=load(pk('boards'),{}),bd=null,drag=null,dragEnd=0;
 const dragEl=$('#dragEl'),scn=$('#scn');
 const placed=()=>(boards[bd]=(boards[bd]||[]).filter(p=>stars[p.c]===3));
 function renderBoard(){
@@ -603,7 +623,7 @@ function renderBoard(){
  const have=stkList().filter(c=>stars[c]===3);
  $('#tray').innerHTML=have.length?have.map(c=>`<button class="ts" data-c="${c}" aria-label="${esc(stk(c)[1])}">${stk(c)[0]}</button>`).join(''):`<p class="sum">${esc(t('noStickers'))}</p>`}
 function openBoard(v){bd=v;$('#bdTitle').textContent=rName(item('make-'+v));renderBoard();openSheet('#boardSheet')}
-const saveBoards=()=>save('wa-boards',boards);
+const saveBoards=()=>save(pk('boards'),boards);
 const dragTo=(x,y)=>{dragEl.style.left=x+'px';dragEl.style.top=y+'px'};
 $('#boardSheet').addEventListener('pointerdown',e=>{
  const ps=e.target.closest('.ps'),ts=e.target.closest('.ts');if(!ps&&!ts||drag)return;e.preventDefault();
@@ -687,25 +707,105 @@ function refreshProgress(){
 /* ---------- sheets and settings ---------- */
 let lastFocus=null;
 function openSheet(id){lastFocus=document.activeElement;const s=$(id);s.hidden=false;s.querySelector('.panel').focus()}
-function closeSheet(s){s.hidden=true;if(s.id==='settings'){noteUnlocks();if(document.body.dataset.view==='treasure')renderTreasure()}$('#resetAsk').hidden=true;$('#resetBtn').hidden=false;lastFocus&&lastFocus.focus&&lastFocus.focus();flushUnlocks(400)}
+function closeSheet(s){s.hidden=true;if(s.id==='settings'){noteUnlocks();if(document.body.dataset.view==='treasure')renderTreasure()}$('#resetAsk').hidden=true;$('#resetBtn').hidden=false;lastFocus&&lastFocus.focus&&lastFocus.focus();
+ if(s.id==='profSheet'&&document.body.dataset.view==='who')show();flushUnlocks(400)}
 $$('.sheet').forEach(s=>{s.addEventListener('click',e=>{if(performance.now()-dragEnd<400)return;/* a sticker dropped on the backdrop */if(e.target===s||e.target.closest('[data-close]'))closeSheet(s)})});
-addEventListener('keydown',e=>{if(e.key==='Escape'){const s=$$('.sheet').find(x=>!x.hidden);s&&closeSheet(s)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){const s=$$('.sheet').filter(x=>!x.hidden).pop();s&&closeSheet(s)}});
 function syncOpts(){$$('.opt').forEach(o=>{const k=o.dataset.set;o.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[k]===b.dataset.v))})}
 $$('.opt').forEach(o=>o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[o.dataset.set]=b.dataset.v;saveS();apply();syncOpts();refreshProgress();sfx.tap();if(document.body.dataset.view==='kidpick'&&S.kid)show();if(document.body.dataset.view==='treasure')renderTreasure()}));
-function openSettings(){syncOpts();refreshProgress();$('#kidName').value=S.name;if(navigator.share)$('#shareLink').hidden=false;openSheet('#settings')}
+function openSettings(){syncOpts();refreshProgress();refreshKidUi();$('#kidName').value=S.name;if(navigator.share)$('#shareLink').hidden=false;openSheet('#settings')}
 $('#setBtn').onclick=openSettings;
-$('#kidName').oninput=e=>{S.name=e.target.value.slice(0,16);saveS();if(!bk&&document.body.dataset.view==='challenges')renderCards()};
+$('#kidName').oninput=e=>{S.name=e.target.value.slice(0,16);saveS();refreshKidUi();if(!bk&&document.body.dataset.view==='challenges')renderCards()};
 $('#copyLink').onclick=async()=>{const i=$('#link');try{await navigator.clipboard.writeText(i.value);$('#copyTxt').textContent=t('copied')}catch(e){i.select();$('#copyTxt').textContent=t('copySel')}setTimeout(()=>$('#copyTxt').textContent=t('copyLink'),2200)};
 $('#shareLink').onclick=()=>{navigator.share({title:t('shareTitle'),url:$('#link').value}).catch(()=>{})};
-$('#resetBtn').onclick=()=>{$('#resetAsk').hidden=false;$('#resetBtn').hidden=true};
+$('#resetBtn').onclick=()=>{$('#resetQ').textContent=multi()?t('resetAskKid',profName(PID)):t('resetAsk');gateAsk($('#resetGate'));$('#resetAsk').hidden=false;$('#resetBtn').hidden=true};
 $('#resetNo').onclick=()=>{$('#resetAsk').hidden=true;$('#resetBtn').hidden=false};
-$('#resetYes').onclick=()=>{stars={};medals={};saveStars();saveMedals();seen={};save('wa-seen',seen);unlockQ=[];
- days=[];inks={};boards={};save('wa-days',days);save('wa-ink',inks);save('wa-boards',boards);renderStreak();renderKeys();renderCards();refreshProgress();apply();$('#resetAsk').hidden=true;$('#resetBtn').hidden=false};
+$('#resetYes').onclick=()=>{if(!gatePass($('#resetGate')))return;stars={};medals={};saveStars();saveMedals();seen={};save(pk('seen'),seen);unlockQ=[];
+ days=[];inks={};boards={};save(pk('days'),days);save(pk('ink'),inks);save(pk('boards'),boards);renderStreak();renderKeys();renderCards();refreshProgress();apply();$('#resetAsk').hidden=true;$('#resetBtn').hidden=false};
 
 let pending=null;
-$('#impYes').onclick=()=>{if(pending){stars=pending.stars;medals=pending.medals;saveStars();saveMedals();markSeen();if(pending.kid)S.kid=pending.kid;S.labels=pending.labels;S.rating=pending.rating;saveS();renderKeys();apply()}pending=null;closeSheet($('#importSheet'));location.hash='kids'};
+function openImport(){$('#impSum').textContent=summary(pending.stars,pending.medals);$('#impYes').textContent=multi()?t('impInto',profName(PID)):t('impYes');
+ $('#impNew').hidden=PROF.list.length>=MAXP;gateAsk($('#impGate'));openSheet('#importSheet')}
+$('#impNew').onclick=()=>{if(!pending||!gatePass($('#impGate')))return;const id=freshId();
+ save(pkey(id,'stars'),pending.stars);save(pkey(id,'medals'),pending.medals);save(pkey(id,'settings'),{kid:pending.kid,labels:pending.labels,rating:pending.rating});
+ PROF.list.push(newProf(id));pending=null;switchTo(id,'kids')};
+$('#impYes').onclick=()=>{if(pending&&!gatePass($('#impGate')))return;if(pending){stars=pending.stars;medals=pending.medals;saveStars();saveMedals();markSeen();if(pending.kid)S.kid=pending.kid;S.labels=pending.labels;S.rating=pending.rating;saveS();renderKeys();apply()}pending=null;closeSheet($('#importSheet'));location.hash='kids'};
 
 const onLang=[];/* run after every language change */
+
+/* ---------- children: who is writing, the grown-up check, and managing the children ----------
+   No passwords: the "Who is writing?" screen comes up when the app opens and after 10 minutes without use, so a
+   child does not carry on in a sibling's stars by accident. Whatever deletes progress (managing children, reset,
+   loading a progress link) first asks a sum that young children cannot answer yet. */
+const multi=()=>PROF.list.length>1,IDLE=10*60e3,KIDV=['kids','challenges','treasure','kidpick','who'];
+const profName=id=>{const i=PROF.list.findIndex(p=>p.id===id),n=((id===PID?S.name:profSet(id).name)||'').trim();return n||t('childN',i+1)};
+const avHtml=p=>`<span class="av" style="--c:${COLS[(p.col||0)%COLS.length]}" aria-hidden="true">${p.pic}</span>`;
+const freshId=()=>{let id;do id=newId();while(id.length<4||PROF.list.some(p=>p.id===id));return id};
+const newProf=id=>{const o=PROF.list;return{id,pic:pick1(PICS,o.map(p=>p.pic)),col:COLS.indexOf(pick1(COLS,o.map(p=>COLS[p.col])))}};
+/* a child picked just before the reload that switched to them is not asked for again */
+let lastUse=Date.now(),whoDue=multi()&&!(Date.now()-(PROF.at||0)<15e3);
+function switchTo(id,hash){PROF.active=id;PROF.at=Date.now();saveProf();if(hash)history.replaceState(null,'','#'+hash);location.reload()}
+addEventListener('pointerdown',()=>lastUse=Date.now(),true);addEventListener('keydown',()=>lastUse=Date.now(),true);
+function idleCheck(){if(!multi()||whoDue||Date.now()-lastUse<IDLE)return;whoDue=true;
+ if(KIDV.includes(document.body.dataset.view)){cancelAuto();$$('.sheet').forEach(s=>s.hidden=true);show()}}
+setInterval(idleCheck,30e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck()});
+function renderWho(){$('#whoList').innerHTML=PROF.list.map(p=>`<button class="wk" data-id="${p.id}">${avHtml(p)}<b>${esc(profName(p.id))}</b></button>`).join('')}
+$('#whoList').addEventListener('click',e=>{const b=e.target.closest('.wk');if(!b)return;const id=b.dataset.id;sfx.tap();lastUse=Date.now();whoDue=false;
+ if(id===PID){say(profName(id));show()}else switchTo(id)});
+$('#whoBtn').onclick=()=>{sfx.tap();whoDue=true;show()};
+const whoBtnVis=v=>{$('#whoBtn').hidden=!(multi()&&KIDV.includes(v)&&v!=='who')};
+function refreshKidUi(){const p=PROF.list.find(x=>x.id===PID),nm=profName(PID);
+ $('#whoBtn').innerHTML=avHtml(p);$('#whoBtn').setAttribute('aria-label',t('changeKid',nm));
+ $('#setKid').innerHTML=avHtml(p)+`<span>${esc(multi()?t('setFor',nm):t('oneKid'))}</span>`;whoBtnVis(document.body.dataset.view)}
+onLang.push(refreshKidUi);
+
+/* the grown-up check: a times table sum; once answered it stays open for 5 minutes */
+let gateUntil=0;
+const gateOpen=()=>performance.now()<gateUntil;
+function gateAsk(box){box.innerHTML='';if(gateOpen()){box.hidden=true;return}box.hidden=false;const a=rnd(6,9),b=rnd(4,9);box.dataset.ans=a*b;
+ box.innerHTML=`<label><span>${esc(t('gateQ',a,b))}</span><input class="txt" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label>`}
+function gatePass(box){if(gateOpen())return true;const i=box.querySelector('input'),v=i?i.value.trim():'';
+ if(v&&+v===+box.dataset.ans){gateUntil=performance.now()+5*60e3;box.hidden=true;return true}
+ if(i){i.value='';i.focus()}toast(t('gateWrong'),true);sfx.soft();return false}
+[['#resetGate','#resetYes'],['#impGate','#impYes'],['#profGate','#profGo']].forEach(([g,b])=>$(g).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(b).click()}}));
+
+/* managing the children */
+let peId=null,pePic='',peCol=0;
+function openProfiles(){const st=$('#settings');if(!st.hidden)closeSheet(st);
+ gateAsk($('#profGate'));const ok=gateOpen();$('#profGateBox').hidden=ok;$('#profMan').hidden=!ok;closeEdit();openSheet('#profSheet')}
+$('#profBtn').onclick=$('#whoManage').onclick=()=>{sfx.tap();openProfiles()};
+$('#profGo').onclick=()=>{if(gatePass($('#profGate'))){$('#profGateBox').hidden=true;$('#profMan').hidden=false;closeEdit()}};
+function renderProfs(){
+ $('#profList').innerHTML=PROF.list.map(p=>{const n=Object.values(load(pkey(p.id,'stars'),{})).reduce((a,b)=>a+(+b||0),0),nm=profName(p.id);
+  return`<li data-id="${p.id}"><div class="prow">${avHtml(p)}<div class="pn"><b>${esc(nm)}</b><small>${n} ★${p.id===PID?' · '+esc(t('writingNow')):''}</small></div>`
+   +`<button class="btn" data-act="edit">${esc(t('edit'))}</button>${multi()?`<button class="btn danger" data-act="del" aria-label="${esc(t('delKid',nm))}"><svg class="ic"><use href="#i-trash"/></svg></button>`:''}</div>`
+   +`<div class="pdel" hidden><p>${esc(t('delAsk',nm))}</p><div class="row"><button class="btn danger" data-act="delYes">${esc(t('delYes'))}</button><button class="btn" data-act="delNo">${esc(t('keep'))}</button></div></div></li>`}).join('');
+ $('#profAdd').hidden=PROF.list.length>=MAXP}
+$('#profList').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const li=b.closest('li'),id=li.dataset.id,a=b.dataset.act;sfx.tap();
+ if(a==='edit')editProf(id);else if(a==='del')li.querySelector('.pdel').hidden=false;else if(a==='delNo')li.querySelector('.pdel').hidden=true;else if(a==='delYes')delProf(id)});
+function delProf(id){if(!multi())return;const pre=pkey(id,'');
+ Object.keys(localStorage).filter(k=>k.startsWith(pre)).forEach(k=>localStorage.removeItem(k));
+ PROF.list=PROF.list.filter(p=>p.id!==id);
+ if(id===PID){PROF.active=PROF.list[0].id;saveProf();location.reload();return}/* the next child is asked for again */
+ saveProf();renderProfs();refreshKidUi()}
+function editProf(id){peId=id;const p=PROF.list.find(x=>x.id===id),d=p||newProf('');pePic=d.pic;peCol=d.col;
+ $('#peTitle').textContent=t(p?'editKid':'addKid');$('#peName').value=p?((id===PID?S.name:profSet(id).name)||''):'';
+ renderPe();$('#profEdit').hidden=false;$('#profList').hidden=$('#profAdd').hidden=true;if(!p)$('#peName').focus()}
+function closeEdit(){peId=null;$('#profEdit').hidden=true;$('#profList').hidden=false;renderProfs()}
+function renderPe(){
+ $('#pePics').innerHTML=PICS.map(e=>`<button data-pic="${e}" aria-pressed="${e===pePic}" style="--c:${COLS[peCol]}">${e}</button>`).join('');
+ $('#peCols').innerHTML=COLS.map((c,i)=>`<button data-col="${i}" aria-pressed="${i===peCol}" style="--c:${c}" aria-label="${t('colour')} ${i+1}"></button>`).join('')}
+$('#pePics').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pePic=b.dataset.pic;sfx.tap();renderPe()}});
+$('#peCols').addEventListener('click',e=>{const b=e.target.closest('button');if(b){peCol=+b.dataset.col;sfx.tap();renderPe()}});
+$('#peCancel').onclick=()=>{sfx.tap();closeEdit()};
+$('#peSave').onclick=()=>{const nm=$('#peName').value.trim().slice(0,16);if(!nm){toast(t('needKidName'),true);$('#peName').focus();return}
+ let p=PROF.list.find(x=>x.id===peId);
+ if(!p){if(PROF.list.length>=MAXP)return;p=newProf(freshId());PROF.list.push(p)}
+ p.pic=pePic;p.col=peCol;
+ if(p.id===PID){S.name=nm;saveS();$('#kidName').value=nm}else{const s=load(pkey(p.id,'settings'),{});s.name=nm;save(pkey(p.id,'settings'),s)}
+ saveProf();sfx.tap();closeEdit();refreshKidUi()};
+$('#peName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#peSave').click()}});
+$('#profAdd').onclick=()=>{sfx.tap();editProf(null)};
 
 /* ---------- language switch: static text carries data-t (text), data-ta (aria-label) or data-tp (placeholder) ---------- */
 let langNow=null;
@@ -724,7 +824,7 @@ function apply(){applyLang();root.dataset.labels=S.labels;const v=document.body.
  if(set==='bonus'&&!bonusOpen()){set='upper';$$('#setSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===set));if(kidsReady)choose('A',false);else cur='A'}
  if(v==='grown-ups')root.dataset.mocha='';else delete root.dataset.mocha;
  const m=$('meta[name=theme-color]');m&&m.setAttribute('content',v==='grown-ups'?'#11111b':{girl:'#d9468a',boy:'#1769d1'}[root.dataset.kid]||'#1f3a93');
- $$('.mode a').forEach(a=>a.setAttribute('aria-current',a.dataset.m===v?'page':'false'));
+ $$('.mode a').forEach(a=>a.setAttribute('aria-current',a.dataset.m===v?'page':'false'));whoBtnVis(v);
  if(kidsReady)requestAnimationFrame(()=>kp.redraw());if(bk)requestAnimationFrame(()=>bp.redraw())}
 /* ---------- contact details ----------
  Email and postal address are not in the HTML or anywhere in plain text, so
@@ -744,11 +844,12 @@ const LEGAL={imprint:'imprint',impressum:'imprint',privacy:'privacy',datenschutz
 function show(){
  let h=location.hash.slice(1);
  if(h.startsWith('p-')){pending=decode(h);try{history.replaceState(null,'',location.href.split('#')[0]+'#home')}catch(e){}h='home';
-  if(pending){$('#impSum').textContent=summary(pending.stars,pending.medals);setTimeout(()=>openSheet('#importSheet'))}}
+  if(pending)setTimeout(openImport)}
  const kidsView=h==='kids'||h==='challenges'||h==='treasure';
  const lg=LEGAL[h];/* #imprint or #privacy (German aliases too) */
- const v=kidsView?(S.kid?h:'kidpick'):h==='grown-ups'?'grown-ups':lg?'legal':'home';
+ const was=document.body.dataset.view,v=kidsView?(whoDue&&multi()?'who':S.kid?h:'kidpick'):h==='grown-ups'?'grown-ups':lg?'legal':'home';
  document.body.dataset.view=v;if(v==='kidpick'||lg)syncOpts();
+ if(v==='who'){renderWho();if(was!=='who')say(t('whoWrites'))}
  if(lg){fillContact();$$('.lgsec').forEach(x=>x.hidden=x.id!=='lg-'+lg);$$('.lgtabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.lg===lg?'page':'false'))}
  $$('main.view').forEach(m=>m.hidden=m.id!=='v-'+v);
  apply();
@@ -762,5 +863,6 @@ function show(){
 }
 $('#homeBtn').onclick=()=>{location.hash='home'};
 addEventListener('hashchange',show);
+refreshKidUi();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(show,show);
 }

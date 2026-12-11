@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="css/app.css?v=16">
+<link rel="stylesheet" href="css/app.css?v=17">
 </head>
 <body data-view="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -53,6 +53,7 @@
  <button class="ib" id="homeBtn" aria-label="Home" data-ta="home"><svg class="ic"><use href="#i-home"/></svg></button>
  <a class="brand" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="2" width="30" height="30" rx="9" fill="#fff"/><path d="M8 25 L17 8 L26 25 M12 19 H22" fill="none" stroke="var(--band)" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="25" r="2.6" fill="#ffc93c"/></svg>Write Along</a>
  <nav class="mode" aria-label="Kids mode"><a href="#kids" data-m="kids" aria-label="Practise" data-ta="practise"><svg class="ic"><use href="#i-pencil"/></svg><span class="lbl" data-t="practise">Practise</span></a><a href="#challenges" data-m="challenges" aria-label="Challenges" data-ta="challenges"><svg class="ic"><use href="#i-trophy"/></svg><span class="lbl" data-t="challenges">Challenges</span></a><a href="#treasure" data-m="treasure" aria-label="My treasures" data-ta="myTreasures"><svg class="ic"><use href="#i-gift"/></svg><span class="lbl" data-t="treasures">Treasures</span></a></nav>
+ <button class="ib whoB" id="whoBtn" aria-label="Change child" hidden></button>
  <button class="ib" id="setBtn" aria-label="Settings" data-ta="settings"><svg class="ic"><use href="#i-gear"/></svg></button>
 </header>
 
@@ -83,6 +84,12 @@
   <button class="face boy" data-kid="boy" aria-label="Boy" data-ta="boy"><svg><use href="#f-boy"/></svg><span class="lbl" data-t="boy">Boy</span></button>
  </div>
  <div class="opt langpick" data-set="lang" role="group" aria-label="Language" data-ta="language"><button data-v="en" lang="en"><span class="flag" aria-hidden="true">🇬🇧</span>English</button><button data-v="de" lang="de"><span class="flag" aria-hidden="true">🇩🇪</span>Deutsch</button></div>
+</main>
+
+<main class="view who" id="v-who" hidden>
+ <h1 data-t="whoWrites">Who is writing?</h1>
+ <div class="whoList" id="whoList"></div>
+ <p class="whoMore"><button class="btn" id="whoManage"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span data-t="manageKids">Grown-ups: add or change children</span></button></p>
 </main>
 
 <main class="view kids" id="v-kids" hidden>
@@ -220,7 +227,7 @@
      <li><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><div><b>Der Fortschrittslink</b>Er enthält nur Sterne, Medaillen und ein paar Einstellungen, nie den Namen oder die Handschrift. Er geht nur dorthin, wohin du ihn schickst.</div></li>
      <li><svg class="ic" aria-hidden="true"><use href="#i-speak"/></svg><div><b>Die Stimme kommt von deinem Gerät</b>Zum Vorlesen wird nichts verschickt.</div></li>
      <li><svg class="ic" aria-hidden="true"><use href="#i-cup"/></svg><div><b>Ko-fi ist nur ein Link</b>Ko-fi erfährt erst etwas, wenn du darauf klickst.</div></li>
-     <li><svg class="ic" aria-hidden="true"><use href="#i-erase"/></svg><div><b>Jederzeit löschen</b>In den Einstellungen „Fortschritt zurücksetzen“ und den Namen leeren, oder im Browser die Websitedaten löschen.</div></li>
+     <li><svg class="ic" aria-hidden="true"><use href="#i-erase"/></svg><div><b>Jederzeit löschen</b>In den Einstellungen „Fortschritt zurücksetzen“ und den Namen leeren, ein Kind unter „Kinder“ löschen, oder im Browser die Websitedaten löschen.</div></li>
      <li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><div><b>Fragen?</b>Schreib mir: <a data-c="m"></a></div></li>
     </ul>
     <p class="more">Die vollständige Datenschutzerklärung steht darunter.</p>
@@ -238,13 +245,14 @@
     <h3>4. Speicherung in deinem Browser</h3>
     <p>Damit Fortschritt und Einstellungen erhalten bleiben, speichert Write Along Daten im lokalen Speicher deines Browsers („Local Storage“):</p>
     <ul>
+     <li>die Kinder, die auf diesem Gerät üben: für jedes Kind Name, Bild und Farbe,</li>
      <li>Einstellungen (Sprache, Aussehen, Sterne-Bewertung, Ton und Stimme) und den Namen für die Aufgabe „Mein Name“,</li>
      <li>Sterne, Medaillen und Übungstage,</li>
      <li>die selbst geschriebenen Buchstaben mit 3 Sternen, aus denen die Namensurkunde entsteht,</li>
      <li>gestaltete Stickerbilder und welche Schätze schon gezeigt wurden.</li>
     </ul>
     <p>Diese Daten verlassen dein Gerät nicht. Sie werden weder an mich noch an GitHub oder andere übertragen, und ich kann sie nicht sehen. Das Speichern ist nach § 25 Abs. 2 Nr. 2 Telekommunikation-Digitale-Dienste-Datenschutz-Gesetz (TDDDG) ohne Einwilligung zulässig, weil es unbedingt nötig ist, damit die von dir gewünschten Funktionen arbeiten.</p>
-    <p>Löschen kannst du die Daten in den Einstellungen mit „Fortschritt zurücksetzen“ und durch Leeren des Namensfelds, oder vollständig, indem du in deinem Browser die Websitedaten dieser Seite löschst.</p>
+    <p>Sterne, Medaillen, Übungstage, Schätze und die Kindereinstellungen werden für jedes Kind getrennt gespeichert. Löschen kannst du die Daten in den Einstellungen mit „Fortschritt zurücksetzen“ und durch Leeren des Namensfelds, ein ganzes Kind unter „Kinder“, oder vollständig, indem du in deinem Browser die Websitedaten dieser Seite löschst.</p>
     <h3>5. Fortschrittslink und QR-Code</h3>
     <p>In den Einstellungen kannst du einen Link oder QR-Code erzeugen, um den Fortschritt auf ein anderes Gerät mitzunehmen. Er enthält nur Sterne, Medaillen, das gewählte Aussehen, die Anzeige der Knöpfe und die Sterne-Bewertung, nicht den Namen und keine Handschrift. Der QR-Code wird in deinem Browser erzeugt. Die Fortschrittsdaten stehen im Link hinter dem Zeichen „#“; dieser Teil wird beim Öffnen des Links nicht an den Server übertragen. Wenn du den Link über einen anderen Dienst teilst, etwa per Messenger oder E-Mail, gelten dessen Datenschutzbestimmungen.</p>
     <h3>6. Vorlesen</h3>
@@ -274,7 +282,7 @@
      <li><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><div><b>The progress link</b>It holds only stars, medals and a few settings, never the name or handwriting. It goes only where you send it.</div></li>
      <li><svg class="ic" aria-hidden="true"><use href="#i-speak"/></svg><div><b>The voice comes from your device</b>Nothing is sent anywhere to read letters aloud.</div></li>
      <li><svg class="ic" aria-hidden="true"><use href="#i-cup"/></svg><div><b>Ko-fi is just a link</b>Ko-fi only learns about you if you click it.</div></li>
-     <li><svg class="ic" aria-hidden="true"><use href="#i-erase"/></svg><div><b>Delete it any time</b>In Settings, use “Reset progress” and clear the name, or delete this site's data in your browser.</div></li>
+     <li><svg class="ic" aria-hidden="true"><use href="#i-erase"/></svg><div><b>Delete it any time</b>In Settings, use “Reset progress” and clear the name, delete a child under “Children”, or delete this site's data in your browser.</div></li>
      <li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><div><b>Questions?</b>Write to me: <a data-c="m"></a></div></li>
     </ul>
     <p class="more">The full privacy policy follows below.</p>
@@ -292,13 +300,14 @@
     <h3>4. Storage in your browser</h3>
     <p>To keep progress and settings, Write Along stores data in your browser's local storage:</p>
     <ul>
+     <li>the children who practise on this device: a name, a picture and a colour for each,</li>
      <li>settings (language, look, star rating, sound and voice) and the name for the “My name” challenge,</li>
      <li>stars, medals and practice days,</li>
      <li>the child's own 3-star letters, used for the name card,</li>
      <li>sticker scenes and which treasures have already been shown.</li>
     </ul>
     <p>This data does not leave your device. It is not sent to me, to GitHub or to anyone else, and I cannot see it. Under § 25(2) no. 2 of the German Telecommunications Digital Services Data Protection Act (TDDDG), this storage needs no consent, because it is strictly necessary for the features you ask for.</p>
-    <p>You can delete it in Settings with “Reset progress” and by clearing the name field, or completely by deleting this site's data in your browser.</p>
+    <p>Stars, medals, practice days, treasures and the kids settings are kept separately for each child. You can delete them in Settings with “Reset progress” and by clearing the name field, delete a whole child under “Children”, or delete everything by deleting this site's data in your browser.</p>
     <h3>5. Progress link and QR code</h3>
     <p>In Settings you can make a link or QR code to take progress to another device. It contains only stars, medals, the chosen look, how the buttons are shown and the star rating, not the name and no handwriting. The QR code is made in your browser. The progress data is in the part of the link after the “#” sign, which is not sent to the server when the link is opened. If you share the link through another service, such as a messenger or email, that service's privacy terms apply.</p>
     <h3>6. Reading aloud</h3>
@@ -324,6 +333,8 @@
   <div class="phead"><h2 id="setTitle" data-t="settings">Settings</h2><button class="ib close" data-close aria-label="Close settings" data-ta="closeSettings"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <h3 data-t="language">Language</h3>
   <div class="opt" data-set="lang"><button data-v="en" lang="en"><span class="flag" aria-hidden="true">🇬🇧</span>English</button><button data-v="de" lang="de"><span class="flag" aria-hidden="true">🇩🇪</span>Deutsch</button></div>
+  <h3 data-t="children">Children</h3>
+  <div class="setKid"><p id="setKid"></p><button class="btn" id="profBtn"><span data-t="profBtn">Add or change</span></button></div>
   <h3 data-t="kidsLook">Kids look</h3>
   <div class="opt" data-set="kid"><button data-v="girl"><svg class="fc"><use href="#f-girl"/></svg><span data-t="girl">Girl</span></button><button data-v="boy"><svg class="fc"><use href="#f-boy"/></svg><span data-t="boy">Boy</span></button></div>
   <h3 data-t="buttonsShow">Kids buttons show</h3>
@@ -350,7 +361,7 @@
   </div>
   <div class="reset">
    <button class="btn danger" id="resetBtn" data-t="reset">Reset progress</button>
-   <div id="resetAsk" hidden><p data-t="resetAsk">Delete all stars on this device? This can't be undone.</p><div class="row"><button class="btn danger" id="resetYes" data-t="resetYes">Yes, reset</button><button class="btn" id="resetNo" data-t="resetNo">Keep my stars</button></div></div>
+   <div id="resetAsk" hidden><p id="resetQ"></p><div class="gate" id="resetGate"></div><div class="row"><button class="btn danger" id="resetYes" data-t="resetYes">Yes, reset</button><button class="btn" id="resetNo" data-t="resetNo">Keep my stars</button></div></div>
   </div>
   <h3 data-t="feedback">Feedback</h3>
   <div class="sendfb"><p data-t="fbNote">Ideas, problems, or a letter that is scored unfairly? Write me an email.</p><button class="btn" id="fbBtn"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span data-t="fbBtn">Send feedback</span></button></div>
@@ -367,8 +378,9 @@
  <div class="panel narrow" role="dialog" aria-modal="true" aria-labelledby="impTitle" tabindex="-1">
   <h2 id="impTitle" data-t="impTitle">Load saved progress?</h2>
   <p id="impSum"></p>
-  <p class="sum" data-t="impNote">This replaces the stars and settings on this device.</p>
-  <div class="row"><button class="btn main" id="impYes" data-t="impYes">Load it</button><button class="btn" data-close data-t="notNow">Not now</button></div>
+  <p class="sum" data-t="impNote">Loading replaces the stars and settings of the child it goes into. As a new child, everyone keeps their stars.</p>
+  <div class="gate" id="impGate"></div>
+  <div class="row"><button class="btn main" id="impYes">Load it</button><button class="btn" id="impNew" data-t="impNew">Add as a new child</button><button class="btn" data-close data-t="notNow">Not now</button></div>
  </div>
 </div>
 
@@ -411,13 +423,30 @@
   <div class="row"><button class="btn main" id="certPrint"><span data-t="print">Print</span></button><button class="btn" data-close data-t="ok">OK</button></div>
  </div>
 </div>
+<div class="sheet" id="profSheet" hidden>
+ <div class="panel narrow" role="dialog" aria-modal="true" aria-labelledby="profTitle" tabindex="-1">
+  <div class="phead"><h2 id="profTitle" data-t="children">Children</h2><button class="ib close" data-close aria-label="Done" data-ta="done"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div id="profGateBox"><p class="sum" data-t="gateNote">This part is for grown-ups.</p><div class="gate" id="profGate"></div><div class="row"><button class="btn main" id="profGo" data-t="gateGo">Continue</button></div></div>
+  <div id="profMan" hidden>
+   <ul class="plist" id="profList"></ul>
+   <button class="btn" id="profAdd"><span aria-hidden="true">+</span><span data-t="addKid">Add a child</span></button>
+   <div class="pedit" id="profEdit" hidden>
+    <h3 id="peTitle"></h3>
+    <label><span data-t="kidNameL">Name</span><input id="peName" class="txt" maxlength="16" autocomplete="off" placeholder="e.g. Mia" data-tp="namePh"></label>
+    <div class="pics" id="pePics" role="group" aria-label="Picture" data-ta="picture"></div>
+    <div class="cols" id="peCols" role="group" aria-label="Colour" data-ta="colour"></div>
+    <div class="row"><button class="btn main" id="peSave" data-t="save">Save</button><button class="btn" id="peCancel" data-t="cancel">Cancel</button></div>
+   </div>
+  </div>
+ </div>
+</div>
 <div class="dragEl" id="dragEl" aria-hidden="true" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="js/glyphs.js?v=4" defer></script>
-<script src="js/i18n.js?v=10" defer></script>
+<script src="js/i18n.js?v=11" defer></script>
 <script src="js/rewards.js?v=3" defer></script>
 <script src="js/vendor/qrcode.min.js?v=1" defer></script>
-<script src="js/app.js?v=19" defer></script>
+<script src="js/app.js?v=20" defer></script>
 </body>
 </html>
