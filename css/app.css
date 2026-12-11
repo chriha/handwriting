@@ -194,7 +194,6 @@ canvas{touch-action:none;color:var(--pen)}
 .mode a[aria-current=page]{background:#fff;color:var(--band)}
 [data-labels=icons] .mode .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:720px){.top{flex-wrap:wrap;row-gap:8px;gap:8px}.top .ib{width:44px;height:44px}.mode{order:9;flex:1 0 100%;gap:2px}.mode a{flex:1 1 auto;gap:5px;padding:0 6px;font-size:15px;white-space:nowrap}.mode .ic{width:20px;height:20px}}
-@media(max-width:420px){#fsBtn{display:none}}
 @media(max-width:380px){.brand{font-size:20px}:root:not([data-labels=icons]) .mode a:not([aria-current=page]) .ic{display:none}}
 .opt small{display:block;font-size:12px;opacity:.75}
 .opt button{flex-direction:column;gap:0}.opt button .fc{margin-bottom:2px}

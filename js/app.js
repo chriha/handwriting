@@ -672,14 +672,7 @@ $('#resetYes').onclick=()=>{stars={};medals={};saveStars();saveMedals();seen={};
 let pending=null;
 $('#impYes').onclick=()=>{if(pending){stars=pending.stars;medals=pending.medals;saveStars();saveMedals();markSeen();if(pending.kid)S.kid=pending.kid;S.labels=pending.labels;S.rating=pending.rating;saveS();renderKeys();apply()}pending=null;closeSheet($('#importSheet'));location.hash='kids'};
 
-/* ---------- fullscreen ---------- */
 const onLang=[];/* run after every language change */
-const fsEl=root,fsReq=fsEl.requestFullscreen||fsEl.webkitRequestFullscreen,fsExit=document.exitFullscreen||document.webkitExitFullscreen;
-const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-if(fsReq){$('#fsBtn').hidden=false;
- $('#fsBtn').onclick=()=>{try{const p=isFs()?fsExit.call(document):fsReq.call(fsEl);p&&p.catch&&p.catch(()=>{})}catch(e){}};
- const sync=()=>{$('#fsBtn use').setAttribute('href',isFs()?'#i-shrink':'#i-full');$('#fsBtn').setAttribute('aria-label',isFs()?t('leaveFs'):t('fullscreen'))};
- document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);onLang.push(sync)}
 
 /* ---------- language switch: static text carries data-t (text), data-ta (aria-label) or data-tp (placeholder) ---------- */
 let langNow=null;

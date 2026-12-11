@@ -4,20 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Write Along</title>
-<meta name="claude:search" content="A handwriting practice site for kids and adults, made for a tablet and stylus. Kids choose a girl or boy look, watch the animated stroke order for capital and small letters and numbers, trace them and earn stars; challenges work like a school exercise book with rows of letters, words and numbers to trace or copy for medals. Grown-ups trace and copy sentences on lined paper in a dark pastel theme. Settings cover icons or words, sound, voice, fullscreen, reset and moving progress by QR code or link.">
+<meta name="claude:search" content="A handwriting practice site for kids and adults, made for a tablet and stylus. Kids choose a girl or boy look, watch the animated stroke order for capital and small letters and numbers, trace them and earn stars; challenges work like a school exercise book with rows of letters, words and numbers to trace or copy for medals. Grown-ups trace and copy sentences on lined paper in a dark pastel theme. Settings cover icons or words, sound, voice, reset and moving progress by QR code or link.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1f3a93">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="css/app.css?v=10">
+<link rel="stylesheet" href="css/app.css?v=11">
 </head>
 <body data-view="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
- <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
- <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2.2"/></symbol>
  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9.5 18h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -54,7 +52,6 @@
  <button class="ib" id="homeBtn" aria-label="Home" data-ta="home"><svg class="ic"><use href="#i-home"/></svg></button>
  <a class="brand" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="2" width="30" height="30" rx="9" fill="#fff"/><path d="M8 25 L17 8 L26 25 M12 19 H22" fill="none" stroke="var(--band)" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="25" r="2.6" fill="#ffc93c"/></svg>Write Along</a>
  <nav class="mode" aria-label="Kids mode"><a href="#kids" data-m="kids" aria-label="Practise" data-ta="practise"><svg class="ic"><use href="#i-pencil"/></svg><span class="lbl" data-t="practise">Practise</span></a><a href="#challenges" data-m="challenges" aria-label="Challenges" data-ta="challenges"><svg class="ic"><use href="#i-trophy"/></svg><span class="lbl" data-t="challenges">Challenges</span></a><a href="#treasure" data-m="treasure" aria-label="My treasures" data-ta="myTreasures"><svg class="ic"><use href="#i-gift"/></svg><span class="lbl" data-t="treasures">Treasures</span></a></nav>
- <button class="ib" id="fsBtn" aria-label="Fullscreen" hidden><svg class="ic"><use href="#i-full"/></svg></button>
  <button class="ib" id="setBtn" aria-label="Settings" data-ta="settings"><svg class="ic"><use href="#i-gear"/></svg></button>
 </header>
 
@@ -412,9 +409,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="js/glyphs.js?v=4" defer></script>
-<script src="js/i18n.js?v=7" defer></script>
+<script src="js/i18n.js?v=8" defer></script>
 <script src="js/rewards.js?v=3" defer></script>
 <script src="js/vendor/qrcode.min.js?v=1" defer></script>
-<script src="js/app.js?v=12" defer></script>
+<script src="js/app.js?v=13" defer></script>
 </body>
 </html>

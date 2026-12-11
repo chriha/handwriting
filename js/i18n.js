@@ -5,7 +5,7 @@ window.I18N = {
  en: {
   name: 'English', flag: '🇬🇧', voice: 'en-US',
   home: 'Home', practise: 'Practise', challenges: 'Challenges', treasures: 'Treasures', myTreasures: 'My treasures',
-  fullscreen: 'Fullscreen', leaveFs: 'Leave fullscreen', settings: 'Settings',
+  settings: 'Settings',
   who: 'Who is writing today?', kids: 'Kids', kidsSub: 'Learn letters and numbers step by step',
   adults: 'Grown-ups', adultsSub: 'Practise neat, steady handwriting',
   pickLook: 'Pick your look', girl: 'Girl', boy: 'Boy', language: 'Language',
@@ -78,7 +78,7 @@ window.I18N = {
  de: {
   name: 'Deutsch', flag: '🇩🇪', voice: 'de-DE',
   home: 'Start', practise: 'Üben', challenges: 'Aufgaben', treasures: 'Schätze', myTreasures: 'Meine Schätze',
-  fullscreen: 'Vollbild', leaveFs: 'Vollbild beenden', settings: 'Einstellungen',
+  settings: 'Einstellungen',
   who: 'Wer schreibt heute?', kids: 'Kinder', kidsSub: 'Buchstaben und Zahlen Schritt für Schritt lernen',
   adults: 'Erwachsene', adultsSub: 'Eine schöne, gleichmäßige Handschrift üben',
   pickLook: 'Wer bist du?', girl: 'Mädchen', boy: 'Junge', language: 'Sprache',
