@@ -37,7 +37,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :root[data-kid][data-scene=space]{--bg:light-dark(#f1eeff,#110d2e)}[data-scene=space] .bg{background-image:var(--pat-space)!important}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 
-.top{background:var(--band);color:#fff;padding:10px max(3vw,12px);display:flex;align-items:center;gap:12px;transition:background .4s}
+.top{position:sticky;top:0;z-index:30;background:var(--band);color:#fff;padding:10px max(3vw,12px);display:flex;align-items:center;gap:12px;transition:background .4s}
 [data-kid] .top{border-radius:0 0 var(--r) var(--r);margin:0 max(1.5vw,6px)}
 .brand{color:#fff;text-decoration:none;font:600 clamp(22px,3vw,30px)/1 Fredoka,sans-serif;display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand svg{width:32px;height:32px}
@@ -106,10 +106,10 @@ canvas{touch-action:none;color:var(--pen)}
 .btn.check{background:var(--sun);border-color:var(--sun);color:#3a2a00}
 .btn.danger{border-color:var(--base);color:var(--base)}
 .btn[aria-pressed=false]{opacity:.55}
-[data-kid] .kids .btn{border-radius:20px;min-height:58px;padding:10px 18px;border-width:3px}
-[data-kid] .kids .btn .ic{width:28px;height:28px}
-[data-labels=icons] .kids .btn{width:72px;height:72px;padding:0;border-radius:50%}
-[data-labels=icons] .kids .btn .ic{width:34px;height:34px}
+[data-kid] .kids .btn{border-radius:20px;min-height:54px;padding:9px 16px;border-width:3px}
+[data-kid] .kids .btn .ic{width:26px;height:26px}
+[data-labels=icons] .kids .btn{width:64px;height:64px;padding:0;border-radius:50%}
+[data-labels=icons] .kids .btn .ic{width:30px;height:30px}
 [data-labels=icons] .kids .lbl,[data-labels=icons] .kidpick .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .btn.nudge{animation:nudge 1s ease-in-out 3}
 @keyframes nudge{30%{transform:scale(1.14)}60%{transform:scale(.96)}}
