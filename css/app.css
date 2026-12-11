@@ -209,6 +209,9 @@ canvas{touch-action:none;color:var(--pen)}
 .card .pv{font:600 clamp(30px,4vw,40px)/1.2 Fredoka,sans-serif;color:var(--pen);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-height:52px;display:flex;align-items:center}
 .card .pv .fc{width:52px;height:52px}
 .card .lbl{font:500 16px Fredoka,sans-serif;color:var(--soft)}
+.grp+.grp{margin-top:22px}
+.grp h2{font:600 clamp(19px,2.4vw,24px)/1.2 Fredoka,sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.card .pg{margin-top:2px}
 .card .md{position:absolute;top:-8px;right:-6px;width:42px;height:42px;animation:bob 3s ease-in-out infinite}
 .md.gold,.bigmedal.gold{color:#ffc93c}.md.silver,.bigmedal.silver{color:#c3cbd6}.md.bronze,.bigmedal.bronze{color:#d4894a}.bigmedal.none{color:#9aa3b5}
 .bookbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
@@ -231,7 +234,7 @@ canvas{touch-action:none;color:var(--pen)}
 .page .st{fill:var(--go)}.page .num{fill:var(--go)}.page .numt{fill:#fff;font:700 10px Andika,sans-serif;text-anchor:middle;dominant-baseline:central}
 .page .hint{fill:var(--line)}
 .page .model{fill:none;stroke:var(--pen);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.page .pic{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.page .pic{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;fill:var(--pen)}
 #bkMiss circle{fill:var(--base);opacity:.75}
 .cst{font:14px Fredoka,sans-serif;text-anchor:middle;fill:var(--ghost);letter-spacing:1px}
 .cst.s1,.cst.s2,.cst.s3{fill:var(--sun)}

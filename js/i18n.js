@@ -1,6 +1,6 @@
 /* Interface text. English is the primary language and the fallback for any missing key.
    Values are strings, arrays, or functions taking the parts to fill in.
-   Challenge words with ä, ö, ü or ß go in shortB/longB: they are only used once the German bonus letters are unlocked. */
+   Challenge words with ä, ö, ü or ß go in the B lists (shortB, longB, rhymeB, coloursB, sentenceB): they are only used once the German bonus letters are unlocked and practised. */
 window.I18N = {
  en: {
   name: 'English', flag: '🇬🇧', voice: 'en-US',
@@ -49,6 +49,15 @@ window.I18N = {
   chRow: 'Letter rows', chUpper: 'A to Z', chLower: 'a to z', chCount: '1 to 10', chShort: 'Short words', chLong: 'Long words', chBig: 'Big numbers', chName: 'My name',
   short: [['🐱','cat'],['🐶','dog'],['☀️','sun'],['🐟','fish'],['🚌','bus'],['🎩','hat'],['🐝','bee'],['🦊','fox'],['🥚','egg'],['🐄','cow'],['🐷','pig'],['🦉','owl']],
   long: [['🍎','apple'],['🏠','house'],['🐯','tiger'],['🚀','rocket'],['🌸','flower'],['🍌','banana'],['🌈','rainbow'],['🐢','turtle'],['🦒','giraffe'],['🍓','berry'],['🐘','elephant'],['🦋','butterfly']],
+  chPairs: 'Big and small', chDown: 'Count down', chSkip: 'Skip counting', chSums: 'Sums', chRhyme: 'Rhyming words', chColours: 'Colours', chSentence: 'Sentences', chMix: 'Tricky ones',
+  grpLetters: 'Letters', grpNumbers: 'Numbers', grpWords: 'Words',
+  chNeed: (list, more) => `Practise ${list}${more ? ` and ${more} more` : ''} first, then this challenge opens.`,
+  chNeedAny: (h, w) => `Get a star on ${w} letters or numbers first. ${h} of ${w} so far.`,
+  chMedal: 'Win a medal in Short words first.',
+  /* challenge content: words, rhyme families and sentences use only plain letters here; ones with ä, ö, ü, ß go in the B lists */
+  rhyme: ['cat hat bat mat', 'dog log frog fog', 'sun run fun bun', 'bed red fed', 'pig big dig wig', 'cake lake snake bake', 'bee see tree', 'hop top mop'],
+  colours: [['🔴','red'],['🔵','blue'],['🟢','green'],['🟡','yellow'],['🟠','orange'],['🟣','purple'],['🟤','brown'],['⚫','black'],['⚪','white'],['🩷','pink']],
+  sentence: ['🐱 I see a cat', '☀️ The sun is hot', '🏃 I can run', '🐶 A dog can jump', '⚽ We like to play', '🎩 My hat is red', '🐟 A fish can swim', '🌙 Good night'],
   locked: ' (locked)', medal: n => ['', 'bronze medal', 'silver medal', 'gold medal'][n],
   medalTitle: n => ['', 'Bronze medal!', 'Silver medal!', 'Gold medal!'][n], wonMedal: n => `You won a ${['', 'bronze', 'silver', 'gold'][n]} medal!`,
   keepGoing: 'Keep practising!', youGot: (g, m) => `You got ${g} of ${m} stars.`, goodWork: "Good work! Let's practise some more.",
@@ -113,6 +122,14 @@ window.I18N = {
   chRow: 'Buchstabenreihen', chUpper: 'A bis Z', chLower: 'a bis z', chCount: '1 bis 10', chShort: 'Kurze Wörter', chLong: 'Lange Wörter', chBig: 'Große Zahlen', chName: 'Mein Name',
   short: [['🐶','Hund'],['🐭','Maus'],['🥚','Ei'],['🐄','Kuh'],['🎩','Hut'],['🚌','Bus'],['🦉','Eule'],['🦆','Ente'],['🦔','Igel'],['⚽','Ball'],['🚗','Auto'],['🌳','Baum'],['🌙','Mond'],['🐟','Fisch']],
   long: [['🍎','Apfel'],['🏠','Haus'],['🐯','Tiger'],['🚀','Rakete'],['🌸','Blume'],['🍌','Banane'],['🌈','Regenbogen'],['🦒','Giraffe'],['🍓','Erdbeere'],['🐘','Elefant'],['🦋','Schmetterling'],['🐧','Pinguin']],
+  chPairs: 'Groß und klein', chDown: 'Rückwärts zählen', chSkip: 'In Schritten zählen', chSums: 'Rechnen', chRhyme: 'Reimwörter', chColours: 'Farben', chSentence: 'Sätze', chMix: 'Knifflige Zeichen',
+  grpLetters: 'Buchstaben', grpNumbers: 'Zahlen', grpWords: 'Wörter',
+  chNeed: (list, more) => `Üb zuerst ${list}${more ? ` und ${more} weitere` : ''}, dann ist diese Aufgabe frei.`,
+  chNeedAny: (h, w) => `Hol zuerst einen Stern bei ${w} Buchstaben oder Zahlen. Bisher ${h} von ${w}.`,
+  chMedal: 'Gewinne zuerst eine Medaille bei „Kurze Wörter“.',
+  rhyme: ['Haus Maus raus', 'Hand Sand Band Land', 'Hose Rose Dose', 'Bein Stein Schwein', 'Kanne Tanne Wanne', 'Nase Hase Vase', 'Tisch Fisch frisch'],
+  colours: [['🔴','rot'],['🔵','blau'],['🟡','gelb'],['🟣','lila'],['🩷','rosa'],['🟠','orange'],['🟤','braun'],['⚫','schwarz'],['🩶','grau']],
+  sentence: ['🐱 Ich sehe eine Katze', '🐶 Der Hund rennt', '🍦 Ich mag Eis', '📖 Oma liest ein Buch', '⚽ Wir spielen Ball', '🎩 Mein Hut ist rot', '🐟 Ein Fisch kann schwimmen', '🌙 Gute Nacht'],
   locked: ' (gesperrt)', medal: n => ['', 'Bronzemedaille', 'Silbermedaille', 'Goldmedaille'][n],
   medalTitle: n => ['', 'Bronzemedaille!', 'Silbermedaille!', 'Goldmedaille!'][n], wonMedal: n => `Du hast eine ${['', 'Bronzemedaille', 'Silbermedaille', 'Goldmedaille'][n]} gewonnen!`,
   keepGoing: 'Weiter üben!', youGot: (g, m) => `Du hast ${g} von ${m} Sternen.`, goodWork: 'Gut gemacht! Lass uns noch etwas üben.',
@@ -122,6 +139,9 @@ window.I18N = {
   sumMedals: n => ` ${n} ${n > 1 ? 'Medaillen' : 'Medaille'}.`, qrNone: 'QR-Code nicht verfügbar',
   sayEszett: 'scharfes S', bonusSet: 'Buchstaben Ä Ö Ü ß',
   shortB: [['🐻','Bär'],['🧀','Käse'],['🚪','Tür'],['🦁','Löwe'],['🐦','Möwe']],
+  rhymeB: ['Bär Meer schwer', 'Tür für Kür'],
+  coloursB: [['🟢','grün'],['⚪','weiß']],
+  sentenceB: ['☀️ Die Sonne ist heiß', '🐦 Die Möwe fliegt'],
   longB: [['🔑','Schlüssel'],['📚','Bücher'],['⚽','Fußball'],['🐿️','Eichhörnchen'],['🥨','Brötchen']],
   days: 'Übungstage', week: ['M', 'D', 'M', 'D', 'F', 'S', 'S'],
   streakNow: n => n === 1 ? '1 Tag am Stück' : `${n} Tage am Stück`, streakBest: n => `Rekord: ${n === 1 ? '1 Tag' : n + ' Tage'}`,

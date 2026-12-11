@@ -7,7 +7,8 @@ A handwriting practice site for kids and grown-ups, made for a tablet and an App
 **Kids**
 - Pick a girl or boy look, each with its own colours, buddy and confetti.
 - **Practise**: capital letters, small letters and numbers. Watch the animated stroke order, trace the grey letter and earn up to 3 stars. The letter is checked by itself once it's finished; the star button checks it any time. After a check with at least 1 star, a **Next** button appears beside the star button and goes on to the next character in the current set (capitals, small letters or numbers, wrapping round at the end); **Clear** writes the same one again. The voice reads letters and numbers in the chosen language (English or German), using only a voice installed for that language, so switching between capitals, small letters and numbers never drops back to English.
-- **Challenges**: pages laid out like an exercise book (letter rows, A–Z, a–z, 1–10, short and long words with pictures, big numbers, the child's own name). Three levels: trace, trace and copy, or on my own. Finishing a challenge earns a bronze, silver or gold medal.
+- **Challenges**: pages laid out like an exercise book, in three groups. Letters: letter rows, A–Z, a–z, big and small (Aa Bb), tricky ones (the child's weakest characters). Numbers: 1–10, count down, skip counting, big numbers, sums. Words: short words, rhyming words, colours, long words (with pictures), sentences, the child's own name. Three levels: trace, trace and copy, or on my own. Finishing a challenge earns a bronze, silver or gold medal.
+- **Challenges unlock by practising first**: a challenge opens once every character it writes has at least 1 star in Practise (`KNOW` in `js/app.js`), so a child has learnt how each one is written before doing pages of them. Locked cards show a progress bar; tapping one says which characters to practise. Tricky ones needs a star on 10 characters, letter rows needs the letter it repeats, and My name needs the letters of the name. A challenge with a medal stays open. Word lists only use entries the child can already write. Newly opened challenges are announced like treasures.
 - **Treasures**: stars and medals unlock stickers, pens, pen trails, paper styles, buddies, dress-up, backgrounds, confetti styles, sticker scenes, a name card and more (see below).
 - **Practice days**: a day counts once a letter or page gets at least 1 star. Days in a row grow a plant (seed, sprout, … sunflower, tree), shown beside the buddy and on the treasures page with a four-week calendar. A streak lasts until the end of the day after the last practice.
 - **Sticker scenes**: drag won stickers onto a farm, seaside or space picture (or tap one to drop it in). Tap a placed sticker to change its size; drag it off the picture to take it away. Scenes are saved.
@@ -17,7 +18,7 @@ A handwriting practice site for kids and grown-ups, made for a tablet and an App
 - Trace a sentence in a joined, semi-joined or print style on lined paper, then copy it on the line below. Uses the Catppuccin Mocha colour theme.
 
 **Languages**
-- English (the default) and German. Switch on the "Pick your look" screen or in Settings. German changes all text, the voice, the word challenges, sticker words and the grown-ups sentences. In German, Ä Ö Ü ä ö ü ß unlock as a fourth practice set once every letter has a star; from then on the word challenges also use words with umlauts and ß (`shortB` and `longB` in `js/i18n.js`). The set and its treasure are hidden in English.
+- English (the default) and German. Switch on the "Pick your look" screen or in Settings. German changes all text, the voice, the word, rhyme, colour and sentence challenges, sticker words and the grown-ups sentences. In German, Ä Ö Ü ä ö ü ß unlock as a fourth practice set once every letter has a star; from then on the word challenges also use words with umlauts and ß (the `…B` lists in `js/i18n.js`). The set and its treasure are hidden in English.
 
 **Settings** (kids only; the grown-ups area has none)
 - Language, kids look, icons only or icons with words, star rating (gentle, normal, strict), automatic checking, sound and voice, and the name for the "My name" challenge.
@@ -88,7 +89,8 @@ Unlocks are never stored: they are worked out from stars and medals each time, s
 | Dragon buddy | 3 gold medals |
 | Under the sea, jungle, space backgrounds | First medal, first silver, first gold |
 | Fireworks, bubbles, snow confetti | 3 stars on 5, 15, 30 characters |
-| Long words challenge | A medal in Short words |
+| A challenge | A star on every character it writes (see Challenges above) |
+| Long words challenge | A medal in Short words, as well as its letters |
 | "On my own" level | 2 medals |
 
 What is kept in this browser only and does **not** travel with the progress link: practice days, sticker scenes and the saved handwriting for the name card. Reset clears them too.
@@ -99,4 +101,4 @@ GitHub Pages lets browsers cache CSS and JS for 4 hours, but the page itself for
 
 ## Progress link format
 
-`#p-{look}{labels}{rating}{69 star digits}-{medal digits}` (older 36- and 62-digit links still load). The character order is part of the format: new characters or challenges must be **appended** at the end so old links keep loading.
+`#p-{look}{labels}{rating}{69 star digits}-{medal digits}` (older 36- and 62-digit links still load). The character order is part of the format: new characters or challenges must be **appended** at the end so old links keep loading. The challenges page has its own display order (`ORDER` in `js/app.js`), separate from that list.

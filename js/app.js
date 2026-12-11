@@ -129,11 +129,12 @@ function applyRewards(kidView){
 const bonusOpen=()=>S.lang==='de'&&unl('ch-bonus');
 const chars=()=>bonusOpen()?ALL:BASE;
 /* what was already unlocked when unlocks were first seen is not announced again */
-let seen=load('wa-seen',null);
-const markSeen=()=>{const st=stats();REAL.forEach(r=>{if(shown(r)&&has(r,st))seen[r.id]=1});save('wa-seen',seen)};
+let seen=load('wa-seen',null),CHI=[];/* CHI: challenge unlocks, filled in once the challenges are defined */
+const markSeen=()=>{const st=stats();[...REAL,...CHI].forEach(r=>{if(shown(r)&&has(r,st))seen[r.id]=1});save('wa-seen',seen)};
 if(!seen){seen={};markSeen()}
 let unlockQ=[];
-function noteUnlocks(){const st=stats(),n=REAL.filter(r=>shown(r)&&!seen[r.id]&&has(r,st));if(!n.length)return;n.forEach(r=>seen[r.id]=1);save('wa-seen',seen);unlockQ.push(...n)}
+function noteUnlocks(){const st=stats(),n=[...REAL,...CHI].filter(r=>shown(r)&&!seen[r.id]&&has(r,st));if(!n.length)return;n.forEach(r=>seen[r.id]=1);save('wa-seen',seen);
+ unlockQ.push(...n.filter((r,i)=>n.findIndex(x=>rName(x)===rName(r))===i))}/* Long words can open twice at once (letters and medal) */
 function flushUnlocks(ms){if(!unlockQ.length)return;setTimeout(()=>{
  if(!unlockQ.length||$$('.sheet').some(x=>!x.hidden))return;/* waits for the open sheet; closing it calls this again */
  const list=unlockQ;unlockQ=[];
@@ -339,23 +340,59 @@ $$('.face').forEach(b=>b.onclick=()=>{S.kid=b.dataset.kid;saveS();sfx.win(1);sho
 
 /* ---------- Kids: challenges, laid out like an exercise book ---------- */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const words=k=>[...t(k),...(bonusOpen()&&t(k+'B')||[])];
+/* challenges are unlocked by practising first: every character a challenge writes needs at least KNOW stars in Practise.
+   Not a perfect rating, just proof the child has learnt how it is written. A medal already won keeps a challenge open. */
+const KNOW=1,known=c=>(stars[c]||0)>=KNOW;
+const charsIn=list=>[...new Set(list.flatMap(x=>[...(Array.isArray(x)?x.join(' '):x)]).filter(c=>strokesOf(c)))];
+/* content lists from js/i18n.js; the B lists (umlauts, ß) join once the bonus letters are open, and only entries the child can already write are used */
+const pool=k=>{const all=[...t(k),...(bonusOpen()&&t(k+'B')||[])],ok=all.filter(x=>charsIn([x]).every(known));return ok.length?ok:t(k)};
+const rowChar=()=>known(cur)?cur:(chars().find(known)||cur);
+const nameChars=()=>charsIn([(S.name||'').trim()]);
+function sums(){const out=new Set();while(out.size<3){const a=rnd(1,9),b=rnd(1,9);
+ if(Math.random()<.6){if(a+b<=10)out.add(`${a} + ${b} = ${a+b}`)}else if(a>b)out.add(`${a} − ${b} = ${a-b}`)}return[...out]}
+const SKIP=['2 4 6 8 10 12 14','5 10 15 20 25 30','10 20 30 40 50 60','3 6 9 12 15 18'];
+const UP=Object.keys(G.upper),LOW=Object.keys(G.lower),DIG=Object.keys(G.digits);
+/* the order of this list is part of the progress link (one medal digit each): append only. `grp` and ORDER set where a card is shown */
 const CH=[
- {id:'row',lbl:'chRow',prev:()=>cur+' '+cur+' '+cur,gen:()=>({repeat:cur})},
- {id:'upper',lbl:'chUpper',prev:()=>'ABC',gen:()=>[Object.keys(G.upper).join(' ')]},
- {id:'lower',lbl:'chLower',prev:()=>'abc',gen:()=>[Object.keys(G.lower).join(' ')]},
- {id:'count',lbl:'chCount',prev:()=>'123',gen:()=>['1 2 3 4 5 6 7 8 9 10']},
- {id:'short',lbl:'chShort',prev:()=>t('short')[0].join(' '),gen:()=>[shuffle(words('short')).slice(0,4).map(w=>w.join(' ')).join(' ')]},
- {id:'long',lbl:'chLong',prev:()=>t('long')[0].join(' '),gen:()=>[shuffle(words('long')).slice(0,3).map(w=>w.join(' ')).join(' ')]},
- {id:'big',lbl:'chBig',prev:()=>'305',gen:()=>[[rnd(10,99),rnd(10,99),rnd(100,999),rnd(1000,2099)].join('  ')]},
- {id:'name',lbl:'chName',prev:()=>S.name||'',gen:()=>[S.name+' '+S.name]}];
+ {id:'row',grp:'l',lbl:'chRow',quiet:1,prev:()=>{const c=rowChar();return c+' '+c+' '+c},uses:()=>[rowChar()],gen:()=>({repeat:rowChar()})},
+ {id:'upper',grp:'l',lbl:'chUpper',prev:()=>'ABC',uses:()=>UP,gen:()=>[UP.join(' ')]},
+ {id:'lower',grp:'l',lbl:'chLower',prev:()=>'abc',uses:()=>LOW,gen:()=>[LOW.join(' ')]},
+ {id:'count',grp:'n',lbl:'chCount',prev:()=>'123',uses:()=>DIG,gen:()=>['1 2 3 4 5 6 7 8 9 10']},
+ {id:'short',grp:'w',lbl:'chShort',prev:()=>t('short')[0].join(' '),uses:()=>charsIn(t('short')),gen:()=>[shuffle(pool('short')).slice(0,4).map(w=>w.join(' ')).join(' ')]},
+ {id:'long',grp:'w',lbl:'chLong',prev:()=>t('long')[0].join(' '),uses:()=>charsIn(t('long')),gen:()=>[shuffle(pool('long')).slice(0,3).map(w=>w.join(' ')).join(' ')]},
+ {id:'big',grp:'n',lbl:'chBig',prev:()=>'305',uses:()=>DIG,gen:()=>[[rnd(10,99),rnd(10,99),rnd(100,999),rnd(1000,2099)].join('  ')]},
+ {id:'name',grp:'w',lbl:'chName',quiet:1,prev:()=>S.name||'',uses:nameChars,gen:()=>[S.name+' '+S.name]},
+ {id:'pairs',grp:'l',lbl:'chPairs',prev:()=>'Aa Bb',uses:()=>[...UP,...LOW],gen:()=>[shuffle(UP).slice(0,8).sort().map(c=>c+c.toLowerCase()).join(' ')]},
+ {id:'down',grp:'n',lbl:'chDown',prev:()=>'3 2 1',uses:()=>DIG,gen:()=>['10 9 8 7 6 5 4 3 2 1 0']},
+ {id:'skip',grp:'n',lbl:'chSkip',prev:()=>'2 4 6',uses:()=>DIG,gen:()=>shuffle(SKIP).slice(0,2)},
+ {id:'sums',grp:'n',lbl:'chSums',prev:()=>'2+3=5',uses:()=>DIG,gen:sums},
+ {id:'rhyme',grp:'w',lbl:'chRhyme',prev:()=>t('rhyme')[0].split(' ').slice(0,2).join(' '),uses:()=>charsIn(t('rhyme')),gen:()=>shuffle(pool('rhyme')).slice(0,2)},
+ {id:'colours',grp:'w',lbl:'chColours',prev:()=>t('colours')[0].join(' '),uses:()=>charsIn(t('colours')),gen:()=>[shuffle(pool('colours')).slice(0,4).map(w=>w.join(' ')).join(' ')]},
+ {id:'sentence',grp:'w',lbl:'chSentence',prev:()=>t('sentence')[0],uses:()=>charsIn(t('sentence')),gen:()=>shuffle(pool('sentence')).slice(0,2)},
+ /* the child's weakest characters among those already learnt: opens once ANY characters have a star */
+ {id:'mix',grp:'l',lbl:'chMix',any:10,prev:()=>{const k=chars().filter(known).sort((a,b)=>stars[a]-stars[b]).slice(0,3);return k.length===3?k.join(' '):'Q 7 g'},
+  gen:()=>[shuffle(shuffle(chars().filter(known)).sort((a,b)=>stars[a]-stars[b]).slice(0,8)).join(' ')]}];
+const ORDER=['row','upper','lower','pairs','mix','count','down','skip','big','sums','short','rhyme','colours','long','sentence','name'];
+const GRP=[['l','grpLetters','🔤'],['n','grpNumbers','🔢'],['w','grpWords','📝']];
 const MEDAL=['none','bronze','silver','gold'];
-const CH_LOCK={long:'ch-long'};
-const chLocked=id=>CH_LOCK[id]&&!unl(CH_LOCK[id]);
+/* why a challenge is still locked: null when open, else {h, w, msg} for the progress bar and the spoken hint */
+function lockOf(c){
+ if(medals[c.id])return null;
+ if(c.any){const h=chars().filter(known).length;return h>=c.any?null:{h,w:c.any,msg:()=>t('chNeedAny',h,c.any)}}
+ const u=c.uses(),miss=u.filter(x=>!known(x));
+ if(miss.length)return{h:u.length-miss.length,w:u.length,msg:()=>t('chNeed',miss.slice(0,6).join(', '),Math.max(0,miss.length-6))};
+ if(c.id==='long'&&!unl('ch-long'))return{h:0,w:1,msg:()=>t('chMedal')};
+ return null}
+/* newly opened challenges are announced like treasures (not shown on the treasure page) */
+CHI=CH.filter(c=>!c.quiet).map(c=>({id:'chal-'+c.id,k:'ch',em:'🏆',get name(){return t(c.lbl)},need:()=>[lockOf(c)?0:1,1]}));
+if(!seen['chal-v1']){CHI.forEach(r=>{if(has(r))seen[r.id]=1});seen['chal-v1']=1;save('wa-seen',seen)}
 const levelNow=()=>S.level==='free'&&!unl('ch-free')?'copy':S.level;
+function card(c){const m=medals[c.id]||0,p=c.prev(),lk=lockOf(c);
+ return`<button class="card${lk?' locked':''}" data-id="${c.id}" aria-label="${esc(t(c.lbl))}${lk?t('locked'):''}">${lk?'<svg class="lk"><use href="#i-lock"/></svg>':''}<span class="pv">${p?esc(p):`<svg class="fc"><use href="#f-${S.kid==='girl'?'girl':'boy'}"/></svg>`}</span><span class="lbl">${esc(t(c.lbl))}</span>`
+  +(lk?`<span class="pg"><i style="width:${Math.min(100,lk.h/lk.w*100)}%"></i></span>`:'')+(m?`<svg class="md ${MEDAL[m]}" aria-label="${esc(t('medal',m))}"><use href="#i-medal"/></svg>`:'')+'</button>'}
 function renderCards(){
- $('#cards').innerHTML=CH.map(c=>{const m=medals[c.id]||0,p=c.prev(),lk=chLocked(c.id);
-  return`<button class="card${lk?' locked':''}" data-id="${c.id}" aria-label="${esc(t(c.lbl))}${lk?t('locked'):''}">${lk?'<svg class="lk"><use href="#i-lock"/></svg>':''}<span class="pv">${p?esc(p):`<svg class="fc"><use href="#f-${S.kid==='girl'?'girl':'boy'}"/></svg>`}</span><span class="lbl">${esc(t(c.lbl))}</span>${m?`<svg class="md ${MEDAL[m]}" aria-label="${esc(t('medal',m))}"><use href="#i-medal"/></svg>`:''}</button>`}).join('');
+ const by=id=>CH.find(c=>c.id===id);
+ $('#cards').innerHTML=GRP.map(([g,k,ic])=>`<section class="grp"><h2><span aria-hidden="true">${ic}</span> <span class="lbl">${esc(t(k))}</span></h2><div class="cards">${ORDER.map(by).filter(c=>c.grp===g).map(card).join('')}</div></section>`).join('');
 }
 const GAP=16,WORD=48,PIC=86,MARGIN=22;
 let bk=null;/* current challenge: {ch, rows, pages, page, W, results, inks} */
@@ -393,7 +430,7 @@ function wrapRows(content,W){
 const RH={trace:135,copy:135,free:185};
 function startChallenge(id){
  const ch=CH.find(c=>c.id===id);
- if(chLocked(id)){toast(hint(item(CH_LOCK[id])));return}
+ {const lk=lockOf(ch);if(lk){toast(lk.msg());sfx.soft();return}}
  if(id==='name'&&!S.name.trim()){openSettings();setTimeout(()=>$('#kidName').focus(),50);return}
  $('#chList').hidden=true;$('#book').hidden=false;
  const pw=$('#book').clientWidth,W=Math.round(clamp(pw/1.6,300,900));
