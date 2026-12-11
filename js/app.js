@@ -14,7 +14,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- saved settings and progress (this browser only) ---------- */
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const S=Object.assign({kid:null,labels:'icons',sound:'on',voice:'on',rating:'normal',level:'trace',name:'',auto:'on',lang:'en'},load('wa-settings',{}));
+const S=Object.assign({kid:null,labels:'icons',sound:'on',voice:'on',rating:'normal',level:'trace',size:'m',name:'',auto:'on',lang:'en'},load('wa-settings',{}));
 /* ---------- language (js/i18n.js): English first, German second; missing keys fall back to English ---------- */
 const I18N=window.I18N;if(!I18N[S.lang])S.lang='en';
 const t=(k,...a)=>{const L=I18N[S.lang],v=k in L?L[k]:I18N.en[k];return typeof v==='function'?v(...a):v};
@@ -395,7 +395,7 @@ function renderCards(){
  const by=id=>CH.find(c=>c.id===id);
  $('#cards').innerHTML=GRP.map(([g,k,ic])=>`<section class="grp"><h2><span aria-hidden="true">${ic}</span> <span class="lbl">${esc(t(k))}</span></h2><div class="cards">${ORDER.map(by).filter(c=>c.grp===g).map(card).join('')}</div></section>`).join('');
 }
-const GAP=16,WORD=48,PIC=86,MARGIN=22;
+const GAP=16,WORD=48,PIC=86,MARGIN=22,REPEAT=8;
 let bk=null;/* current challenge: {ch, rows, pages, page, W, results, inks} */
 const page=$('#page'),pageSvg=$('#pageSvg');
 let bkFn=()=>'';const bkSay=f=>{bkFn=f;$('#bkFb').textContent=f()};
@@ -412,7 +412,8 @@ function wrapRows(content,W){
  const rows=[];let row=[],x=MARGIN;
  const push=()=>{if(row.length)rows.push(row);row=[];x=MARGIN};
  if(content.repeat){const g=geo(content.repeat),w=g.x1-g.x0;
-  for(let r=0;r<2;r++){while(x+w<=W-MARGIN){row.push({t:'g',ch:content.repeat,dx:x-g.x0});x+=w+WORD*.8}push()}return rows}
+  /* a fixed count, so every screen and letter size gets the same amount to write */
+  for(let i=0;i<REPEAT;i++){if(x>MARGIN&&x+w>W-MARGIN)push();row.push({t:'g',ch:content.repeat,dx:x-g.x0});x+=w+WORD*.8}push();return rows}
  for(const line of content){
   const items=[];let pic=null;
   for(const tok of line.split(/\s+/).filter(Boolean)){
@@ -429,12 +430,14 @@ function wrapRows(content,W){
  return rows;
 }
 const RH={trace:135,copy:135,free:185};
+/* letter size: screen pixels per page unit, so bigger letters need no pinch-zoom */
+const ZOOM={m:1.6,l:2.1,xl:2.7};
 function startChallenge(id){
  const ch=CH.find(c=>c.id===id);
  {const lk=lockOf(ch);if(lk){toast(lk.msg());sfx.soft();return}}
  if(id==='name'&&!S.name.trim()){openSettings();setTimeout(()=>$('#kidName').focus(),50);return}
  $('#chList').hidden=true;$('#book').hidden=false;
- const pw=$('#book').clientWidth,W=Math.round(clamp(pw/1.6,300,900));
+ const pw=$('#book').clientWidth,W=Math.round(clamp(pw/(ZOOM[S.size]||1.6),200,900));
  const rows=wrapRows(ch.gen(),W),lv=levelNow();
  const all=lv==='copy'?rows.flatMap(r=>[{items:r,mode:'trace'},{items:r,mode:'copy'}]):rows.map(r=>({items:r,mode:lv}));
  const scale=pw/W,avail=Math.max(260,innerHeight-$('#page').getBoundingClientRect().top-90);
@@ -505,6 +508,12 @@ function finish(){
 function syncLevel(){const lv=levelNow(),lk=!unl('ch-free');$$('#lv button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.l===lv);b.classList.toggle('locked',b.dataset.l==='free'&&lk)})}
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b){sfx.tap();startChallenge(b.dataset.id)}});
 $('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!bk)return;if(b.classList.contains('locked')){toast(hint(item('ch-free')));return}S.level=b.dataset.l;saveS();sfx.tap();startChallenge(bk.ch.id)});
+/* one choice for the board and the book; the book lays its page out again, the board keeps its ink.
+   The board offers only Normal and Big: once Big lets it use the full height there is no room to grow, so Giant shows there as Big */
+const szOf=g=>g.classList.contains('lv')||S.size!=='xl'?S.size:'l';
+function syncSize(){if(!ZOOM[S.size])S.size='m';root.dataset.size=S.size;$$('.sz').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===szOf(g))))}
+$$('.sz').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.z===szOf(g))return;S.size=b.dataset.z;saveS();sfx.tap();syncSize();if(bk&&!$('#book').hidden)startChallenge(bk.ch.id)}));
+syncSize();
 $('#bkBack').onclick=()=>{cancelAuto();bk=null;$('#book').hidden=true;$('#chList').hidden=false;renderCards()};
 $('#bkUndo').onclick=()=>{cancelAuto();if(bk)bk.checked=false;bp.undo();$('#bkMiss').innerHTML='';$('#bkStars').innerHTML=''};
 $('#bkClear').onclick=()=>{cancelAuto();if(bk)bk.checked=false;bp.clear();$('#bkMiss').innerHTML='';$('#bkStars').innerHTML=''};
