@@ -230,7 +230,8 @@ function grade(us,g,align){
     Real scribbling goes back and forth much further than 2 units, so it still counts. */
  let ink=0;U.forEach(s=>{let l=s[0];for(let i=1;i<s.length;i++){const d=Math.hypot(s[i][0]-l[0],s[i][1]-l[1]);if(d>=2||i===s.length-1){ink+=d;l=s[i]}}});const ratio=ink/Math.max(g.len,1);
  const pass=t=>cov>=t[0]&&acc>=t[1];
- let n=pass(R.three)&&(!R.order||(ord===1&&countOk))&&ratio<R.ink?3:pass(R.two)&&ratio<R.ink+.3?2:pass(R.one)?1:0;
+ /* a perfect score always needs exactly the letter's number of strokes; gentle only waives the start points */
+ let n=pass(R.three)&&countOk&&(!R.order||ord===1)&&ratio<R.ink?3:pass(R.two)&&ratio<R.ink+.3?2:pass(R.one)?1:0;
  const orig=us.flat();
  return{n,cov,acc,ord,countOk,ratio,missed,outside:align?[]:outIdx.map(i=>orig[i])};
 }
