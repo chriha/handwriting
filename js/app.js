@@ -848,7 +848,7 @@ function show(){
  const kidsView=h==='kids'||h==='challenges'||h==='treasure';
  const lg=LEGAL[h];/* #imprint or #privacy (German aliases too) */
  const was=document.body.dataset.view,v=kidsView?(whoDue&&multi()?'who':S.kid?h:'kidpick'):h==='grown-ups'?'grown-ups':lg?'legal':'home';
- document.body.dataset.view=v;if(v==='kidpick'||lg)syncOpts();
+ document.body.dataset.view=v;if(v==='kidpick'||v==='home'||lg)syncOpts();
  if(v==='who'){renderWho();if(was!=='who')say(t('whoWrites'))}
  if(lg){fillContact();$$('.lgsec').forEach(x=>x.hidden=x.id!=='lg-'+lg);$$('.lgtabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.lg===lg?'page':'false'))}
  $$('main.view').forEach(m=>m.hidden=m.id!=='v-'+v);
@@ -862,6 +862,8 @@ function show(){
  scrollTo(0,0);
 }
 $('#homeBtn').onclick=()=>{location.hash='home'};
+/* landing page buttons scroll to a section: a #hash link would be taken as a route */
+$$('[data-go]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.go);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 addEventListener('hashchange',show);
 refreshKidUi();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(show,show);
