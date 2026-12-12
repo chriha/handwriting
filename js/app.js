@@ -717,6 +717,14 @@ function openSettings(){syncOpts();refreshProgress();refreshKidUi();$('#kidName'
 $('#setBtn').onclick=openSettings;
 $('#kidName').oninput=e=>{S.name=e.target.value.slice(0,16);saveS();refreshKidUi();if(!bk&&document.body.dataset.view==='challenges')renderCards()};
 $('#copyLink').onclick=async()=>{const i=$('#link');try{await navigator.clipboard.writeText(i.value);$('#copyTxt').textContent=t('copied')}catch(e){i.select();$('#copyTxt').textContent=t('copySel')}setTimeout(()=>$('#copyTxt').textContent=t('copyLink'),2200)};
+/* the progress code is the link without the address: a home-screen app has its own storage and cannot open a link,
+   so the code is copied in the browser and pasted into Settings in the app (or the other way round) */
+$('#copyCode').onclick=async()=>{const c=encode();try{await navigator.clipboard.writeText(c);$('#codeTxt').textContent=t('copied')}
+ catch(e){const i=$('#codeIn');i.value=c;i.select();$('#codeTxt').textContent=t('copySel')}setTimeout(()=>$('#codeTxt').textContent=t('copyCode'),2200)};
+$('#codeGo').onclick=()=>{const i=$('#codeIn'),v=i.value.replace(/\s+/g,'');if(!v){toast(t('codeNone'),true);i.focus();return}
+ const m=/p-[^#?&]*$/.exec(v),p=m&&decode(m[0]);if(!p){toast(t('codeBad'),true);sfx.soft();i.focus();return}
+ i.value='';pending=p;closeSheet($('#settings'));openImport()};
+$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#codeGo').click()}});
 $('#shareLink').onclick=()=>{navigator.share({title:t('shareTitle'),url:$('#link').value}).catch(()=>{})};
 $('#resetBtn').onclick=()=>{$('#resetQ').textContent=multi()?t('resetAskKid',profName(PID)):t('resetAsk');gateAsk($('#resetGate'));$('#resetAsk').hidden=false;$('#resetBtn').hidden=true};
 $('#resetNo').onclick=()=>{$('#resetAsk').hidden=true;$('#resetBtn').hidden=false};
@@ -866,5 +874,23 @@ $('#homeBtn').onclick=()=>{location.hash='home'};
 $$('[data-go]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.go);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 addEventListener('hashchange',show);
 refreshKidUi();
+
+/* ---------- new version: a home-screen app is never reloaded by the browser, so it asks the site now and then for
+   the current page and compares the ?v= numbers of its CSS and JS with the ones running. A change shows a banner;
+   Reload opens the page with a fresh ?u= so no cached copy of the old page is used. ---------- */
+{const vers=h=>[...h.matchAll(/(?:href|src)="((?:css|js)\/[^"]+\?v=\d+)"/g)].map(m=>m[1]).sort().join(' ');
+ const mine=vers($$('link[rel=stylesheet][href],script[src]').map(e=>`src="${e.getAttribute(e.tagName==='LINK'?'href':'src')}"`).join(' '));
+ let last=0,found=false,hush=0;
+ if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+ async function check(){const now=Date.now();if(found||now-last<10*60e3||!mine||location.protocol==='file:')return;last=now;
+  try{const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;const v=vers(await r.text());
+   if(v&&v!==mine){found=true;offer()}}catch(e){}}
+ function offer(){if(Date.now()<hush)return;$('#upd').hidden=false}
+ $('#updGo').onclick=()=>{PROF.at=Date.now();saveProf();/* the same child carries on */
+  location.replace(location.pathname+'?u='+Date.now()+location.hash)};
+ $('#updX').onclick=()=>{$('#upd').hidden=true;hush=Date.now()+60*60e3;setTimeout(()=>found&&offer(),60*60e3+1e3)};
+ setTimeout(check,4e3);setInterval(check,15*60e3);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+ addEventListener('online',check)}
 (document.fonts?document.fonts.ready:Promise.resolve()).then(show,show);
 }

@@ -22,7 +22,7 @@ A handwriting practice site for kids and grown-ups, made for a tablet and an App
 
 **Settings** (kids only; the grown-ups area has none)
 - Language, kids look, icons only or icons with words, star rating (gentle, normal, strict), automatic checking, sound and voice, and the name for the "My name" challenge.
-- Progress (stars, medals, look and rating) is saved in the browser. A link or QR code moves it to another device.
+- Progress (stars, medals, look and rating) is saved in the browser. A link or QR code moves it to another device. **Copy code** copies the same data without the address; paste it under Progress in Settings to load it. This is the way into a home-screen app, which keeps its own storage apart from the browser and cannot open a link.
 
 ## Running it
 
@@ -98,6 +98,8 @@ What is kept in this browser only and does **not** travel with the progress link
 ## Releasing a change
 
 GitHub Pages lets browsers cache CSS and JS for 4 hours, but the page itself for only 10 minutes. When you change a file in `css/` or `js/`, raise the `?v=` number on its links at the bottom and top of `index.html`, or browsers may load the new page with the old scripts.
+
+The page also uses these numbers to notice a new version. While it is open (a home-screen app is never reloaded by the browser), it fetches `index.html` about every 15 minutes and whenever it comes back to the foreground, and compares the `?v=` numbers of its CSS and JS with the ones running. If any differ, a banner offers **Reload**, which opens the page with a fresh `?u=` so no cached copy is used. A change to `index.html` alone is not noticed: raise `app.js`'s `?v=` too if it should be.
 
 ## Progress link format
 
